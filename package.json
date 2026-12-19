@@ -1,0 +1,9 @@
+{
+  "name": "unibrella-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniBrella umbrella storefront",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
