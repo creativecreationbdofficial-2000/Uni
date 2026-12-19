@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" role="img" aria-labelledby="title">
+  <title id="title">UniBrella logo</title>
+  <rect x="4" y="4" width="80" height="80" rx="25" fill="#D8A66A"/>
+  <circle cx="44" cy="44" r="34" fill="#F7F1E5"/>
+  <path d="M14 45C18 28 29 19 44 19s26 9 30 26H14Z" fill="#35594D"/>
+  <path d="M14 45c8-7 16-7 23 0 7-7 14-7 21 0 7-7 15-7 16 0" fill="none" stroke="#D8A66A" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M44 19v39c0 11 15 11 15 0" fill="none" stroke="#35594D" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="44" cy="19" r="3.3" fill="#D8A66A"/>
+  <text x="105" y="59" font-family="Arial,sans-serif" font-size="48" font-weight="800" letter-spacing="-2" fill="#35594D">Uni</text>
+  <text x="183" y="59" font-family="Arial,sans-serif" font-size="48" font-weight="800" letter-spacing="-2" fill="#D49318">Brella</text>
+</svg>
