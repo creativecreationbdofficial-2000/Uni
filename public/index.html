@@ -135,7 +135,7 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-label="Your order list">
       <div class="drawer-head"><h3>Your order list <span id="drawerTotalCount">(0)</span></h3><button class="close-btn" id="closeCart" aria-label="Close">×</button></div>
       <div class="cart-items" id="cartItems"></div>
-      <div class="cart-foot"><div class="cart-total"><span>Estimated total</span><span id="cartTotal">৳0</span></div><button class="btn-primary copy-order" id="copyOrder">Copy order details</button><p class="cart-hint">এটি শুধু একটি অর্ডার তালিকা। কোনো অনলাইন পেমেন্ট নেওয়া হয় না এবং এখানে অর্ডার সার্ভারে জমা হয় না। বিস্তারিত পাঠাতে কপি করা তালিকাটি UniBrella-র যোগাযোগের মাধ্যমে পাঠাতে হবে।</p></div>
+      <div class="cart-foot"><div class="cart-total"><span>Estimated total</span><span id="cartTotal">৳0</span></div><button class="btn-primary copy-order" id="goToOrder">Go to Order</button><p class="cart-hint">এটি শুধু একটি অর্ডার তালিকা। কোনো অনলাইন পেমেন্ট নেওয়া হয় না এবং এখানে অর্ডার সার্ভারে জমা হয় না। বিস্তারিত পাঠাতে কপি করা তালিকাটি UniBrella-র যোগাযোগের মাধ্যমে পাঠাতে হবে।</p></div>
     </aside>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -159,7 +159,7 @@
       {id:7,name:"Metro Auto Open",cat:1,price:1250,tag:"AUTO OPEN",desc:"A smart choice for busy commutes.",color:"#263f58",bg:"#e9eff4",shape:"auto"},
       {id:8,name:"Weekend Fold",cat:2,price:780,tag:"TRAVEL PICK",desc:"Easy-to-carry everyday style.",color:"#b76d71",bg:"#f8ebd4",shape:"compact"}
     ];
-    const cart = new Map();
+    const cart = new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]"));
     let activeCategory = 0;
     const money = n => "৳" + n.toLocaleString("en-BD");
     function umbrellaSvg(color,shape="classic"){
@@ -183,14 +183,14 @@
       const sort = document.getElementById("sortSelect").value;
       if(sort==="low")list.sort((a,b)=>a.price-b.price);
       if(sort==="high")list.sort((a,b)=>b.price-a.price);
-      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+umbrellaSvg(p.color,p.shape)+'</div><div class="product-info"><div class="product-cat">CATEGORY 0'+p.cat+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
+      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card" data-product="'+p.id+'" role="link" tabindex="0" aria-label="View '+p.name+' details"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+umbrellaSvg(p.color,p.shape)+'</div><div class="product-info"><div class="product-cat">CATEGORY 0'+p.cat+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
     }
     function renderCart(){
       const entries = [...cart.entries()].map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product);
       const count = entries.reduce((s,x)=>s+x.qty,0), total = entries.reduce((s,x)=>s+x.product.price*x.qty,0);
       document.getElementById("cartCount").textContent=count;
       document.getElementById("drawerTotalCount").textContent="("+count+")";
-      document.getElementById("cartTotal").textContent=money(total);
+      document.getElementById("cartTotal").textContent=money(total);\n      localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));
       document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty})=>'<div class="cart-item"><div class="cart-thumb">'+umbrellaSvg(p.color,p.shape)+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button><button class="remove" data-remove="'+p.id+'">Remove</button></div></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
     }
     function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
@@ -198,7 +198,7 @@
     function openCart(){document.getElementById("drawerBackdrop").classList.add("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","false")}
     function closeCart(){document.getElementById("drawerBackdrop").classList.remove("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","true")}
     document.addEventListener("click",e=>{
-      const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
+      const card=e.target.closest("[data-product]");if(card&&!e.target.closest("[data-add]")){location.href="product.html?id="+card.dataset.product;return}\n      const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
       const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();return}
       const add=e.target.closest("[data-add]");if(add){const id=Number(add.dataset.add);cart.set(id,(cart.get(id)||0)+1);renderCart();toast("Added to your order list");return}
       const qty=e.target.closest("[data-qty]");if(qty){const id=Number(qty.dataset.qty),next=(cart.get(id)||0)+Number(qty.dataset.delta);if(next<=0)cart.delete(id);else cart.set(id,next);renderCart();return}
@@ -221,7 +221,7 @@
     document.getElementById("closeCart").addEventListener("click",closeCart);
     document.getElementById("drawerBackdrop").addEventListener("click",e=>{if(e.target.id==="drawerBackdrop")closeCart()});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
-    document.getElementById("copyOrder").addEventListener("click",async()=>{
+    document.getElementById("goToOrder").addEventListener("click",()=>{if(!cart.size){toast("Your order list is empty");return}location.href="checkout.html"});\n    document.getElementById("copyOrder")?.addEventListener("click",async()=>{
       if(!cart.size){toast("Your order list is empty");return}
       const rows=[...cart.entries()].map(([id,qty])=>{const p=products.find(x=>x.id===id);return p.name+" × "+qty+" — "+money(p.price*qty)});
       const total=[...cart.entries()].reduce((s,[id,qty])=>s+products.find(p=>p.id===id).price*qty,0);
@@ -229,7 +229,7 @@
       try{await navigator.clipboard.writeText(text);toast("Order details copied")}catch{toast("Copy is not available in this browser")}
     });
     document.getElementById("year").textContent=new Date().getFullYear();
-    renderCategories();renderProducts();renderCart();
+    renderCategories();renderProducts();renderCart();\n    if(new URLSearchParams(location.search).get("cart")==="open")openCart();
   </script>
 </body>
 </html>
