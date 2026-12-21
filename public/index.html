@@ -219,7 +219,7 @@
     function applyTheme(dark){document.body.classList.toggle("dark-mode",dark);themeToggle.textContent=dark?"Turn off":"Turn on";themeToggle.setAttribute("aria-pressed",String(dark));}
     applyTheme(localStorage.getItem("unibrella-theme")==="dark");
     themeToggle.addEventListener("click",()=>{const dark=!document.body.classList.contains("dark-mode");localStorage.setItem("unibrella-theme",dark?"dark":"light");applyTheme(dark);});
-    const rewardCodes={"7AB05CD91":5,"4MN07QR28":7,"9LK08WX63":8,"2TR10JK57":10,"6QV12BC40":12,"8PX15LM26":15,"3GH05TY84":5,"5WD07NP19":7,"1CY10FA72":10,"7JF15UZ35":15};
+    const rewardCodes={"7AB05CD9X":5,"4MN07QR2T":7,"9LK08WX6B":8,"2TR10JK3M":10,"6QV15BC4R":15};
     function checkReward(){const field=document.getElementById("rewardCode"),message=document.getElementById("rewardMessage");const code=field.value.trim().replace(/^#/,"").replace(/\\s+/g,"").toUpperCase();message.className="reward-message";if(!code){message.textContent="Please enter the code from your customer card.";message.classList.add("error");return}if(Object.prototype.hasOwnProperty.call(rewardCodes,code)){const discount=rewardCodes[code];message.textContent="Your code is valid! You have "+discount+"% off your next purchase.";message.classList.add("success")}else{message.textContent="We couldn't verify that code. Please check the characters and try again.";message.classList.add("error")}}
     document.getElementById("checkReward").addEventListener("click",checkReward);
     document.getElementById("rewardCode").addEventListener("keydown",e=>{if(e.key==="Enter")checkReward()});
