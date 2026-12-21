@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#35594d">
+  <meta name="description" content="Discover the vision, values and everyday promise behind UniBrella. Ready for Every Weather.">
+  <title>About UniBrella — Ready for Every Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#35594d;--green2:#547568;--gold:#d8a66a;--cream:#faf7ef;--paper:#fff;--ink:#263c34;--muted:#718078;--line:#e8e5dc}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",sans-serif}a{color:inherit}
+    .topline{background:var(--green);color:#fff;text-align:center;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:.16em}
+    header{height:78px;background:rgba(251,248,241,.94);border-bottom:1px solid var(--line);display:flex;align-items:center}
+    .nav{width:min(1160px,calc(100% - 44px));margin:auto;display:flex;justify-content:space-between;align-items:center}
+    .brand{text-decoration:none;color:var(--green);font-weight:800;font-size:23px;letter-spacing:-1px}.brand em{font-style:normal;color:#c58b45}
+    .back{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--green);font-size:12px;font-weight:800;border:1px solid #d9dfd7;border-radius:999px;padding:11px 17px;transition:.2s}.back:hover{background:#edf1e9;transform:translateY(-2px)}
+    main{overflow:hidden}.hero{position:relative;background:linear-gradient(120deg,#35594d 0%,#547568 62%,#829582 100%);color:white;padding:88px 22px 92px;text-align:center}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none}.hero:before{width:440px;height:440px;right:-140px;top:-265px}.hero:after{width:310px;height:310px;left:-135px;bottom:-215px}
+    .hero-inner{position:relative;z-index:1;max-width:790px;margin:auto}.eyebrow{color:#f0c78f;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+    h1{font-size:clamp(42px,7vw,72px);letter-spacing:-3px;line-height:1.02;margin:20px 0 18px}.hero p{max-width:620px;margin:auto;color:#edf2ed;font-size:15px;line-height:1.9}
+    .hero-mark{width:66px;height:66px;margin:34px auto 0;border-radius:22px;background:var(--gold);display:grid;place-items:center;box-shadow:0 12px 30px #1b342b40}.hero-mark svg{width:43px;height:43px}
+    .content{width:min(1050px,calc(100% - 44px));margin:auto;padding:76px 0 90px}
+    .intro{text-align:center;max-width:760px;margin:0 auto 64px}.kicker{color:#a97832;font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}.intro h2{font-size:clamp(29px,4vw,43px);letter-spacing:-1.5px;color:var(--green);margin:13px 0 16px}.intro p{font-size:14px;line-height:1.95;color:var(--muted);margin:0}
+    .section-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;color:var(--green);margin:10px 0 28px}
+    .vision{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:76px}
+    .vision-card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:30px;box-shadow:0 12px 35px rgba(53,89,77,.045)}
+    .vision-card .number{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:#edf1e9;color:var(--green);font-size:12px;font-weight:800}
+    .vision-card h3{font-size:19px;color:var(--green);margin:19px 0 10px}.vision-card p{font-size:13px;line-height:1.85;color:var(--muted);margin:0}
+    .values-head{text-align:center;margin-bottom:28px}.values-head .section-title{margin-bottom:0}
+    .values{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:76px}
+    .value{background:#edf1e9;border-radius:18px;padding:23px 19px;min-height:185px}.value .symbol{font-size:22px;color:#b17b37}.value h3{font-size:14px;color:var(--green);margin:14px 0 8px}.value p{font-size:11px;line-height:1.8;color:#65776d;margin:0}
+    .commit{background:linear-gradient(120deg,#e9eee5,#f2eee3);border-radius:27px;padding:42px 7%;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;margin-bottom:68px}
+    .commit h2{font-size:clamp(27px,3.5vw,39px);letter-spacing:-1.3px;color:var(--green);line-height:1.12;margin:11px 0 13px}.commit p{font-size:13px;line-height:1.9;color:#62756a;margin:0}
+    .umbrella-art{display:grid;place-items:center;min-height:190px}.umbrella-art svg{width:min(100%,260px);filter:drop-shadow(0 14px 15px rgba(35,59,48,.13))}
+    .closing{text-align:center;padding:8px 0 0}.closing h2{font-size:clamp(29px,4vw,43px);color:var(--green);letter-spacing:-1.5px;margin:12px 0}.closing p{font-size:13px;line-height:1.9;color:var(--muted);max-width:610px;margin:0 auto 22px}.tagline{display:inline-block;color:#a97832;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;border-top:1px solid #d8c6a7;border-bottom:1px solid #d8c6a7;padding:12px 18px}
+    footer{background:var(--green);color:#fff;padding:24px 22px;text-align:center;font-size:10px;color:#d5e0d8;letter-spacing:.04em}
+    @media(max-width:700px){header{height:68px}.nav{width:calc(100% - 30px)}.brand{font-size:20px}.back{padding:10px 13px;font-size:11px}.hero{padding:67px 22px 70px}.hero p{font-size:13px}.content{width:calc(100% - 32px);padding:54px 0 65px}.intro{margin-bottom:45px}.vision{grid-template-columns:1fr;gap:12px;margin-bottom:52px}.vision-card{padding:24px}.values{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:50px}.value{min-height:175px;padding:18px 15px}.commit{grid-template-columns:1fr;padding:29px 23px;gap:4px;margin-bottom:50px}.umbrella-art{min-height:145px}.umbrella-art svg{width:200px}}
+    @media(max-width:390px){.values{grid-template-columns:1fr}.value{min-height:0}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="topline">A LITTLE EXTRA JOY WITH EVERY UNI BRELLA</div>
+  <header><nav class="nav" aria-label="About UniBrella navigation"><a class="brand" href="index.html">Uni<em>Brella</em></a><a class="back" href="index.html">← Back to Store</a></nav></header>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow">A LITTLE MORE THAN AN UMBRELLA</div>
+        <h1>About UniBrella</h1>
+        <p>We believe an umbrella should be more than just protection from the rain. It should be a simple, reliable part of everyday life — bringing comfort, convenience, and a touch of personal style, whatever the weather brings.</p>
+        <div class="hero-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M4 25C7 13 15 7 24 7s17 6 20 18H4Z" fill="#35594D"/><path d="M4 25c5-5 9-5 13 0 5-5 9-5 14 0 5-5 9-5 13 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M24 7v28c0 7 10 7 10 0" stroke="#35594D" stroke-width="3" stroke-linecap="round"/></svg></div>
+      </div>
+    </section>
+    <div class="content">
+      <section class="intro">
+        <div class="kicker">OUR STORY & PURPOSE</div>
+        <h2>Everyday weather. A little more thoughtfully.</h2>
+        <p>UniBrella was created with a simple vision: to make everyday weather protection more thoughtful, accessible, and stylish. From unexpected rain showers to bright sunny days, we want to help you feel prepared whenever you step outside.</p>
+      </section>
+      <section class="vision">
+        <article class="vision-card"><div class="number">01</div><h3>Our Vision</h3><p>To become a trusted destination for everyday weather essentials, making it easier for people to find umbrellas that match their needs, lifestyles, and personal preferences.</p></article>
+        <article class="vision-card"><div class="number">02</div><h3>Our Mission</h3><p>To bring together practical choices, thoughtful design, and a simple shopping experience — helping customers choose with clarity and step out with confidence.</p></article>
+      </section>
+      <section>
+        <div class="values-head"><div class="kicker">WHAT MATTERS TO US</div><h2 class="section-title">The values behind every choice</h2></div>
+        <div class="values">
+          <article class="value"><div class="symbol">✦</div><h3>Quality & Reliability</h3><p>We aim to offer dependable everyday options that bring practical value and confidence to your choice.</p></article>
+          <article class="value"><div class="symbol">◈</div><h3>Style Meets Function</h3><p>Useful can be beautiful too. We look for designs that complement daily life without losing practicality.</p></article>
+          <article class="value"><div class="symbol">♡</div><h3>Customer First</h3><p>We want discovering, choosing, and shopping for the right umbrella to feel simple and enjoyable.</p></article>
+          <article class="value"><div class="symbol">☼</div><h3>Everyday Convenience</h3><p>Because the weather can change, we want to make it easier to feel ready for whatever the day brings.</p></article>
+        </div>
+      </section>
+      <section class="commit">
+        <div><div class="kicker">OUR COMMITMENT</div><h2>Better choices. A better everyday experience.</h2><p>Our goal is to keep improving the way people shop for everyday weather protection. We are committed to exploring better choices, thoughtful designs, and a shopping experience that puts customers first.</p></div>
+        <div class="umbrella-art" aria-hidden="true"><svg viewBox="0 0 300 220" fill="none"><circle cx="150" cy="108" r="95" fill="#d8a66a" opacity=".35"/><path d="M28 111C39 54 83 23 150 23s111 31 122 88H28Z" fill="#35594d"/><path d="M28 111c20-16 40-16 61 0 20-16 40-16 61 0 20-16 40-16 61 0 20-16 40-16 61 0" stroke="#d8a66a" stroke-width="5" stroke-linecap="round"/><path d="M150 23v130c0 32 43 32 43 0" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="m65 174 8-13m155 13 8-13" stroke="#547568" stroke-width="4" stroke-linecap="round"/></svg></div>
+      </section>
+      <section class="closing">
+        <div class="kicker">MORE THAN AN UMBRELLA</div>
+        <h2>Whatever the weather,<br>step out your way.</h2>
+        <p>Rain or shine, every day brings something new. We want UniBrella to be part of those everyday moments — helping you step out with comfort, confidence, and style.</p>
+        <div class="tagline">UniBrella — Ready for Every Weather.</div>
+      </section>
+    </div>
+  </main>
+  <footer>© <span id="year"></span> UniBrella. All rights reserved.</footer>
+  <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
