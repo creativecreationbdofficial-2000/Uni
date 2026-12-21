@@ -59,7 +59,7 @@
   </div>
   <script>
     const rewards={"7AB05CD9X":5,"4MN07QR2T":7,"9LK08WX6B":8,"2TR10JK3M":10,"6QV15BC4R":15};
-    function normalize(value){return value.replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
+    function normalize(value){return value.replace(/\s+/g,"").replace(/^#/,"")}
     function checkCode(){
       const key=normalize(document.getElementById("rewardCode").value);
       const result=document.getElementById("codeResult");
