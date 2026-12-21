@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#35594d">
+<title>UniBrella Rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#35594d;--gold:#d8a66a;--cream:#faf7ef;--paper:#fff;--ink:#263c34;--muted:#75847c;--line:#e8e5dc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:"DM Sans","Hind Siliguri",sans-serif;display:flex;flex-direction:column}
+header{height:76px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(22px,calc((100vw - 1100px)/2));justify-content:space-between}
+.brand{font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--green);text-decoration:none}.brand em{font-style:normal;color:#d49318}
+.back{color:var(--green);font-size:13px;font-weight:700;text-decoration:none}
+main{width:min(760px,calc(100% - 32px));margin:70px auto;flex:1}
+.kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#b47c18;font-weight:800}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.7px;color:var(--green);margin:10px 0}
+.intro{color:var(--muted);line-height:1.7;font-size:14px}
+.card{margin-top:30px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 18px 50px rgba(53,89,77,.09)}
+.card h2{font-size:23px;color:var(--green);margin:0 0 10px}.card p{font-size:13px;color:var(--muted);line-height:1.7}
+label{display:block;font-size:12px;font-weight:800;margin:25px 0 8px}
+input{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 15px;font:600 16px "DM Sans",sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--cream);outline:none}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(53,89,77,.1)}
+button{margin-top:14px;border:0;border-radius:999px;padding:14px 21px;background:var(--gold);color:var(--green);font-weight:800;font-size:13px;cursor:pointer}
+.message{min-height:24px;margin-top:15px;font-size:13px;font-weight:700;line-height:1.5}.success{color:#28744b}.error{color:#b34b43}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+@media(prefers-color-scheme:dark){body{background:#151b19;color:#edf2ee}header,.card{background:#202a26;border-color:#3a4941}.brand,.back,.card h2,h1{color:#edf2ee}.intro,.card p,footer{color:#aab7af}input{background:#151b19;color:#edf2ee;border-color:#3a4941}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Uni<em>Brella</em></a><a class="back" href="index.html">← Back to store</a></header>
+<main>
+<div class="kicker">A little thank-you</div>
+<h1>UniBrella Rewards</h1>
+<p class="intro">Enter the unique code printed on your UniBrella customer card to reveal your discount.</p>
+<section class="card">
+<h2>Your next purchase, a little lighter.</h2>
+<p>Enter the customer code from your visiting card. Your personal discount will appear only if the code matches one of our registered rewards.</p>
+<label for="rewardCode">Your customer code</label>
+<input id="rewardCode" type="text" maxlength="11" placeholder="e.g. #7AB05CD9X" autocomplete="off">
+<button id="checkReward" type="button">Check my discount →</button>
+<div class="message" id="rewardMessage" role="status" aria-live="polite"></div>
+</section>
+</main>
+<footer>© <span id="year"></span> UniBrella. All rights reserved.</footer>
+<script>
+const rewardCodes={"7AB05CD9X":5,"4MN07QR2T":7,"9LK08WX6B":8,"2TR10JK3M":10,"6QV15BC4R":15};
+function checkReward(){const field=document.getElementById("rewardCode"),message=document.getElementById("rewardMessage");const code=field.value.trim().replace(/^#/,"").replace(/\s+/g,"").toUpperCase();message.className="message";if(!code){message.textContent="Please enter the code from your customer card.";message.classList.add("error");return}if(Object.prototype.hasOwnProperty.call(rewardCodes,code)){message.textContent="Your code is valid! You have "+rewardCodes[code]+"% off your next purchase.";message.classList.add("success")}else{message.textContent="We couldn't verify that code. Please check the characters and try again.";message.classList.add("error")}}
+document.getElementById("checkReward").addEventListener("click",checkReward);
+document.getElementById("rewardCode").addEventListener("keydown",e=>{if(e.key==="Enter")checkReward()});
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
