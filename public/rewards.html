@@ -58,8 +58,11 @@
       const key=normalize(document.getElementById("rewardCode").value);
       const result=document.getElementById("codeResult");
       const card=document.getElementById("rewardCard");
+      const invalid=document.getElementById("invalidCard");
       card.classList.remove("show");
       card.hidden=true;
+      invalid.classList.remove("show");
+      invalid.hidden=true;
       if(!key){result.textContent="Please enter your reward code.";result.style.color="#a14e4e";return}
       if(Object.prototype.hasOwnProperty.call(rewards,key)){
         const discount=rewards[key];
@@ -72,8 +75,11 @@
         card.classList.add("show");
         card.scrollIntoView({behavior:"smooth",block:"center"});
       }else{
-        result.textContent="Sorry, this reward code is not valid. Please check the code and try again.";
-        result.style.color="#a14e4e";
+        result.textContent="";
+        invalid.hidden=false;
+        void invalid.offsetWidth;
+        invalid.classList.add("show");
+        invalid.scrollIntoView({behavior:"smooth",block:"center"});
       }
     }
     document.getElementById("checkCode").addEventListener("click",checkCode);
