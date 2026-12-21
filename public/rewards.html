@@ -30,7 +30,13 @@
         <div class="entry"><input id="rewardCode" type="text" placeholder="Enter code" autocomplete="off" aria-describedby="codeResult"><button id="checkCode" type="button">Check code</button></div>
         <p class="result" id="codeResult" role="status" aria-live="polite"></p>
       </section>
-      <section class="invalid-card" id="invalidCard" role="status" aria-live="polite" hidden>\n        <div class="invalid-icon" aria-hidden="true">!</div>\n        <h2>Oops! This Code Isn’t Valid</h2>\n        <p>The reward code you entered couldn’t be recognised. Please check the code and try again.</p>\n        <div class="invalid-label">Keep trying — your reward may be waiting ♡</div>\n      </section>\n      <section class="reward-card" id="rewardCard" aria-live="polite" hidden>
+      <section class="invalid-card" id="invalidCard" role="status" aria-live="polite" hidden>
+        <div class="invalid-icon" aria-hidden="true">!</div>
+        <h2>Oops! This Code Isn’t Valid</h2>
+        <p>The reward code you entered couldn’t be recognised. Please check the code and try again.</p>
+        <div class="invalid-label">Keep trying — your reward may be waiting ♡</div>
+      </section>
+      <section class="reward-card" id="rewardCard" aria-live="polite" hidden>
         <div class="reward-glow"></div>
         <div class="reward-spark spark-one">✦</div><div class="reward-spark spark-two">✧</div><div class="reward-spark spark-three">✦</div>
         <div class="reward-umbrella" aria-hidden="true">
@@ -53,7 +59,7 @@
   </div>
   <script>
     const rewards={"7AB05CD9X":5,"4MN07QR2T":7,"9LK08WX6B":8,"2TR10JK3M":10,"6QV15BC4R":15};
-    function normalize(value){return value.replace(/\\s+/g,"").replace(/^#/,"").toUpperCase()}
+    function normalize(value){return value.replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
     function checkCode(){
       const key=normalize(document.getElementById("rewardCode").value);
       const result=document.getElementById("codeResult");
