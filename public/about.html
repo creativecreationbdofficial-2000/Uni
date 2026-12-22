@@ -15,7 +15,7 @@
     .topline{background:var(--green);color:#fff;text-align:center;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:.16em}
     header{height:78px;background:rgba(251,248,241,.94);border-bottom:1px solid var(--line);display:flex;align-items:center}
     .nav{width:min(1160px,calc(100% - 44px));margin:auto;display:flex;justify-content:space-between;align-items:center}
-    .brand{text-decoration:none;color:var(--green);font-weight:800;font-size:23px;letter-spacing:-1px}.brand em{font-style:normal;color:#c58b45}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--green);font-weight:800;font-size:23px;letter-spacing:-1px}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--gold);border-radius:14px}.brand-mark svg{width:29px;height:29px;display:block}.brand em{font-style:normal;color:#c58b45}
     .back{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--green);font-size:12px;font-weight:800;border:1px solid #d9dfd7;border-radius:999px;padding:11px 17px;transition:.2s}.back:hover{background:#edf1e9;transform:translateY(-2px)}
     main{overflow:hidden}.hero{position:relative;background:linear-gradient(120deg,#35594d 0%,#547568 62%,#829582 100%);color:white;padding:88px 22px 92px;text-align:center}
     .hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none}.hero:before{width:440px;height:440px;right:-140px;top:-265px}.hero:after{width:310px;height:310px;left:-135px;bottom:-215px}
@@ -49,14 +49,12 @@ body.dark-mode .vision-card,body.dark-mode .value,body.dark-mode .panel,body.dar
 body.dark-mode .intro p,body.dark-mode .vision-card p,body.dark-mode .value p,body.dark-mode .heading p,body.dark-mode .desc,body.dark-mode .hint,body.dark-mode .foot{color:#aab7af!important}
 body.dark-mode input,body.dark-mode textarea{background:#151b19!important;color:#edf2ee!important;border-color:#46564c!important}
 body.dark-mode .back:hover{background:#293a32!important}
-body.dark-mode .page-theme-toggle{background:#d8a66a;color:#263c34;border:0}
-.page-theme-toggle{border:0;border-radius:999px;background:#35594d;color:#fff;padding:10px 14px;font:700 12px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;margin-left:12px}
-@media(max-width:520px){.page-theme-toggle{padding:9px 11px;font-size:11px;margin-left:8px}}
+body.dark-mode @media(max-width:520px){}
 </style>
 </head>
 <body>
   <div class="topline">A LITTLE EXTRA JOY WITH EVERY UNI BRELLA</div>
-  <header><nav class="nav" aria-label="About UniBrella navigation"><a class="brand" href="index.html">Uni<em>Brella</em></a><a class="back" href="index.html">← Back to Store</a></nav></header>
+  <header><nav class="nav" aria-label="About UniBrella navigation"><a class="brand" href="index.html" aria-label="UniBrella home"><span class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#F7F1E5"/><path d="M5.5 24.5C8 13.8 15.1 8 24 8s16 5.8 18.5 16.5H5.5Z" fill="#35594D"/><path d="M5.5 24.5c4.6-4.4 8.9-4.4 13.1 0 3.7-4.4 7.9-4.4 11.7 0 4.1-4.4 8.3-4.4 12.2 0" stroke="#D8A66A" stroke-width="2.2" stroke-linecap="round"/><path d="M24 8v26.5c0 7.2 10.5 7.2 10.5 0" stroke="#35594D" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="8" r="2.2" fill="#D8A66A"/></svg></span><span>Uni<em>Brella</em></span></a><a class="back" href="index.html">← Back to Store</a></nav></header>
   <main>
     <section class="hero">
       <div class="hero-inner">
@@ -100,8 +98,6 @@ body.dark-mode .page-theme-toggle{background:#d8a66a;color:#263c34;border:0}
   <footer>© <span id="year"></span> UniBrella. All rights reserved.</footer>
   <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
 
-<script>
-(function(){const key="unibrella-theme";const dark=localStorage.getItem(key)==="dark";document.body.classList.toggle("dark-mode",dark);const header=document.querySelector(".nav, .header");if(!header)return;const button=document.createElement("button");button.type="button";button.className="page-theme-toggle";function paint(){const enabled=document.body.classList.contains("dark-mode");button.textContent=enabled?"Day Mode":"Night Mode";button.setAttribute("aria-pressed",String(enabled));}paint();button.addEventListener("click",function(){const enabled=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",enabled);localStorage.setItem(key,enabled?"dark":"light");paint();});header.appendChild(button);})();
-</script>
+<script>(function(){const key="unibrella-theme";function syncTheme(){document.body.classList.toggle("dark-mode",localStorage.getItem(key)==="dark");}syncTheme();window.addEventListener("storage",function(event){if(event.key===key)syncTheme();});})();</script>
 </body>
 </html>
