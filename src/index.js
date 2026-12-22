@@ -12,6 +12,12 @@ async function readJson(request){try{return await request.json()}catch{return {}
 async function readCode(request){const body=await readJson(request);return String(body.code||"").trim().replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
 async function customerDiscount(env,code){if(env.PROMO_DB){try{const row=await env.PROMO_DB.prepare("SELECT discount FROM promo_codes WHERE code=?1 AND active=1").bind(code).first();return row&&Number(row.active)===1?Number(row.discount):0}catch{}}return CUSTOMER_CODES[code]||0}
 function cookie(value,maxAge){return "ub_admin="+value+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge}
+async function ensureAdminTables(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, discount INTEGER NOT NULL CHECK(discount BETWEEN 1 AND 90), active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS promo_redemptions (code TEXT PRIMARY KEY, redeemed_at TEXT NOT NULL)").run();
+ for(const [code,discount] of Object.entries(CUSTOMER_CODES))await db.prepare("INSERT OR IGNORE INTO promo_codes(code,discount,active,created_at) VALUES(?1,?2,1,?3)").bind(code,discount,new Date(0).toISOString()).run();
+}
+
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
@@ -26,6 +32,7 @@ export default {
   if(url.pathname.startsWith("/api/admin/")){
    if(!env.ADMIN_SESSION_SECRET||!await validSession(request,env.ADMIN_SESSION_SECRET))return json({error:"Unauthorized"},401);
    if(!env.PROMO_DB)return json({error:"Admin database is not configured."},503);
+   try{await ensureAdminTables(env.PROMO_DB)}catch{return json({error:"Admin database setup failed. Check the PROMO_DB binding."},503)}
    if(url.pathname==="/api/admin/session"&&request.method==="GET")return json({ok:true,role:"admin"});
    if(url.pathname==="/api/admin/overview"&&request.method==="GET"){
     try{const [codes,redeemed]=await Promise.all([env.PROMO_DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active FROM promo_codes").first(),env.PROMO_DB.prepare("SELECT COUNT(*) AS total FROM promo_redemptions").first()]);return json({codes:codes?.total||0,activeCodes:codes?.active||0,redeemed:redeemed?.total||0,ordersAvailable:false,productsAvailable:false})}catch{return json({error:"Admin tables are not ready. Apply the UniBrella admin D1 migration."},503)}
