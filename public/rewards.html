@@ -78,9 +78,9 @@ body.dark-mode .result{color:#bce7c8!important}
     <footer class="foot">© <span id="year"></span> UniBrella · Ready for Every Weather</footer>
   </div>
   <script>
-    const rewards={"3A052K":5,"8B074M":7,"2C086R":8,"5D103T":10,"9A157Y":15};
+    let activeCode="",activeRewardType="customer",activeDiscount=0;
     function normalize(value){return value.trim().replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
-    function checkCode(){
+    async function checkCode(){
       const key=normalize(document.getElementById("rewardCode").value);
       const result=document.getElementById("codeResult");
       const card=document.getElementById("rewardCard");
@@ -91,8 +91,21 @@ body.dark-mode .result{color:#bce7c8!important}
       invalid.classList.remove("show");
       invalid.hidden=true;
       if(!key){result.textContent="Please enter your reward code.";result.style.color="#a14e4e";return}
-      if(Object.prototype.hasOwnProperty.call(rewards,key)){
-        const discount=rewards[key];
+      activeCode=key;activeDiscount=0;activeRewardType="customer";
+      let response;
+      try{const res=await fetch("/api/rewards/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:key}),cache:"no-store"});response=await res.json();if(!res.ok)throw new Error(response.error||"Reward service unavailable");}
+      catch(error){result.textContent=error.message||"Reward checking is temporarily unavailable.";result.style.color="#a15a50";return}
+      if(response.valid&&response.kind==="admin"){
+        activeRewardType="admin";
+        result.textContent="Admin code verified.";result.style.color="#35594d";
+        document.getElementById("rewardPercent").textContent="FOR ADMIN";
+        document.querySelector(".reward-kicker").textContent="SPECIAL ACCESS";
+        document.querySelector(".reward-message").textContent="This reward code is reserved specially for UniBrella administrators.";
+        document.querySelector(".reward-instruction").textContent="For administrative use only. This is not a customer discount.";
+        card.hidden=false;card.classList.remove("show");void card.offsetWidth;card.classList.add("show");
+        document.getElementById("downloadWrap").classList.add("show");card.scrollIntoView({behavior:"smooth",block:"center"});
+      }else if(response.valid&&response.kind==="customer"){
+        const discount=response.discount;activeDiscount=discount;
         result.textContent="Your reward is ready!";
         result.style.color="#35594d";
         document.getElementById("rewardPercent").textContent=discount+"% OFF";
@@ -112,7 +125,7 @@ body.dark-mode .result{color:#bce7c8!important}
       }
     }
 
-    function downloadRewardPng(){
+    async function downloadRewardPng(){
       const canvas=document.createElement("canvas");
       const ctx=canvas.getContext("2d");
       const W=1200,H=1120;
@@ -151,20 +164,23 @@ body.dark-mode .result{color:#bce7c8!important}
       ctx.fillStyle="#ffe0a8";ctx.font="800 108px 'DM Sans',sans-serif";ctx.fillText(document.getElementById("rewardPercent").textContent,600,535);
       ctx.fillStyle="#ffffff";ctx.font="800 58px 'DM Sans',sans-serif";ctx.fillText("Congratulations!",600,625);
       ctx.fillStyle="#f4f7f2";ctx.font="400 27px 'DM Sans',sans-serif";
-      ctx.fillText("You’ve unlocked a special discount on your next",600,690);
-      ctx.fillText("UniBrella purchase.",600,730);
+      if(activeRewardType==="admin"){ctx.fillText("SPECIAL ACCESS FOR UNIBRELLA ADMIN",600,690);ctx.fillText("Not a customer discount code.",600,730);}
+      else{ctx.fillText("You’ve unlocked a special discount on your next",600,690);ctx.fillText("UniBrella purchase.",600,730);}
       ctx.fillStyle="#e1ebe3";ctx.font="400 22px 'DM Sans',sans-serif";
-      ctx.fillText("Show this reward card when you make your next purchase",600,785);
-      ctx.fillText("from UniBrella and receive your discount.",600,820);
+      if(activeRewardType==="admin"){ctx.fillText("For administrative use only.",600,785);ctx.fillText("This code is not valid for customer discounts.",600,820);}
+      else{ctx.fillText("Show this reward card when you make your next purchase",600,785);ctx.fillText("from UniBrella and receive your discount.",600,820);}
       ctx.strokeStyle="#ffffff55";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(180,895);ctx.lineTo(1020,895);ctx.stroke();
       ctx.fillStyle="#35594d";ctx.font="700 23px 'DM Sans',sans-serif";ctx.fillText("Thank you for choosing UniBrella ♡",600,940);
       ctx.fillStyle="#b33b36";ctx.textAlign="left";
-      wrapText("Note: This reward must be presented when purchasing. This promo code is valid for one-time use only and cannot be used a second time.",105,1000,990,34,"600 20px 'DM Sans',sans-serif","#b33b36","left");
-      wrapText("বিশেষ দ্রষ্টব্য: কেনাকাটার সময় এই রিওয়ার্ডটি দেখাতে হবে। এই প্রোমো কোডটি শুধুমাত্র একবার ব্যবহারযোগ্য; দ্বিতীয়বার ব্যবহার করা যাবে না।",105,1070,990,34,"600 21px 'Noto Sans Bengali','Nirmala UI',sans-serif","#b33b36","left");
-      const link=document.createElement("a");
-      link.download="UniBrella-Reward.png";
-      link.href=canvas.toDataURL("image/png");
-      link.click();
+      if(activeRewardType==="admin"){wrapText("SPECIALLY FOR ADMIN — NOT FOR CUSTOMER USE.",105,1015,990,34,"700 22px 'DM Sans',sans-serif","#b33b36","left");}
+      else{wrapText("Note: This reward must be presented when purchasing. This promo code is valid for one-time use only and cannot be used a second time.",105,1000,990,34,"600 20px 'DM Sans',sans-serif","#b33b36","left");wrapText("বিশেষ দ্রষ্টব্য: কেনাকাটার সময় এই রিওয়ার্ডটি দেখাতে হবে। এই প্রোমো কোডটি শুধুমাত্র একবার ব্যবহারযোগ্য; দ্বিতীয়বার ব্যবহার করা যাবে না।",105,1070,990,34,"600 21px 'Noto Sans Bengali','Nirmala UI',sans-serif","#b33b36","left");}
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!blob){document.getElementById("codeResult").textContent="Could not create reward image. Please try again.";return;}
+      if(activeRewardType==="customer"){
+        try{const res=await fetch("/api/rewards/redeem",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:activeCode}),cache:"no-store"});const data=await res.json();if(!res.ok||!data.ok){document.getElementById("rewardCard").hidden=true;document.getElementById("downloadWrap").classList.remove("show");document.getElementById("invalidCard").hidden=false;document.getElementById("invalidCard").classList.add("show");document.getElementById("codeResult").textContent="This promo code is not valid.";return;}}
+        catch{document.getElementById("codeResult").textContent="Could not verify redemption. Please try again.";return;}
+      }
+      const link=document.createElement("a");link.download="UniBrella-Reward.png";link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
     }
     document.getElementById("downloadReward").addEventListener("click",downloadRewardPng);
     document.getElementById("checkCode").addEventListener("click",checkCode);
