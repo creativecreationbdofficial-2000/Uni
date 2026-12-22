@@ -11,13 +11,13 @@ let checked = 0;
 for (const file of files) {
   const html = await readFile(file, "utf8");
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-  for (const [, source] of scripts) {
+  for (const [index, , source] of scripts.entries()) {
     if (!source.trim()) continue;
     try {
       new Function(source);
       checked++;
     } catch (error) {
-      throw new Error(file + ": " + error.message);
+      throw new Error(file + " script " + (index + 1) + ": " + error.stack);
     }
   }
 }
