@@ -52,7 +52,7 @@ body.dark-mode .result{color:#bce7c8!important}
       <section class="invalid-card" id="invalidCard" role="status" aria-live="polite" hidden>
         <div class="invalid-icon" aria-hidden="true">!</div>
         <h2>Oops! This Code Isn’t Valid</h2>
-        <p>The reward code you entered couldn’t be recognised. Please check the code and try again.</p>
+        <p>This promo code is not valid. It may be incorrect or may already have been redeemed. Please check the code and try again.</p>
         <div class="invalid-label">Keep trying — your reward may be waiting ♡</div>
       </section>
       <section class="reward-card" id="rewardCard" aria-live="polite" hidden>
@@ -92,6 +92,9 @@ body.dark-mode .result{color:#bce7c8!important}
       invalid.hidden=true;
       if(!key){result.textContent="Please enter your reward code.";result.style.color="#a14e4e";return}
       activeCode=key;activeDiscount=0;activeRewardType="customer";
+      document.querySelector(".reward-kicker").textContent="YOUR NEXT PURCHASE REWARD";
+      document.querySelector(".reward-message").textContent="You’ve unlocked a special discount on your next UniBrella purchase.";
+      document.querySelector(".reward-instruction").textContent="Show this reward card when you make your next purchase from UniBrella and receive your discount.";
       let response;
       try{const res=await fetch("/api/rewards/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:key}),cache:"no-store"});response=await res.json();if(!res.ok)throw new Error(response.error||"Reward service unavailable");}
       catch(error){result.textContent=error.message||"Reward checking is temporarily unavailable.";result.style.color="#a15a50";return}
@@ -160,7 +163,7 @@ body.dark-mode .result{color:#bce7c8!important}
       ctx.strokeStyle="#fff0d5";ctx.lineWidth=6;ctx.lineCap="round";
       ctx.beginPath();ctx.moveTo(510,210);ctx.quadraticCurveTo(532,235,555,210);ctx.quadraticCurveTo(577,235,600,210);ctx.quadraticCurveTo(622,235,645,210);ctx.quadraticCurveTo(668,235,690,210);ctx.stroke();
       ctx.beginPath();ctx.moveTo(600,115);ctx.lineTo(600,300);ctx.quadraticCurveTo(600,335,630,335);ctx.stroke();
-      ctx.fillStyle="#f5d6a6";ctx.font="800 22px 'DM Sans',sans-serif";ctx.fillText("YOUR NEXT PURCHASE REWARD",600,405);
+      ctx.fillStyle="#f5d6a6";ctx.font="800 22px 'DM Sans',sans-serif";ctx.fillText(activeRewardType==="admin"?"SPECIAL ADMIN ACCESS":"YOUR NEXT PURCHASE REWARD",600,405);
       ctx.fillStyle="#ffe0a8";ctx.font="800 108px 'DM Sans',sans-serif";ctx.fillText(document.getElementById("rewardPercent").textContent,600,535);
       ctx.fillStyle="#ffffff";ctx.font="800 58px 'DM Sans',sans-serif";ctx.fillText("Congratulations!",600,625);
       ctx.fillStyle="#f4f7f2";ctx.font="400 27px 'DM Sans',sans-serif";
