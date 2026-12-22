@@ -66,6 +66,14 @@ export async function handleStoreAdmin(request,env,validSession){
    const b=await body(request),name=String(b.name||"").trim(),slug=String(b.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,"-")).replace(/^-|-$/g,"");if(!name||!slug)return json({error:"Category name is required."},400);
    try{const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(b.sort_order||0),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
   }
+  const category=p.match(/^\\/api\\/admin\\/store\\/categories\\/(\\d+)$/);
+  if(category&&m==="PATCH"){
+   const id=Number(category[1]),b=await body(request),name=String(b.name||"").trim();
+   if(!name)return json({error:"A category name is required."},400);
+   const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+   if(!slug)return json({error:"Use a category name containing English letters or numbers."},400);
+   try{const r=await db.prepare("UPDATE store_categories SET name=?1,slug=?2,updated_at=?3 WHERE id=?4").bind(name,slug,now(),id).run();if(!r.meta?.changes)return json({error:"Category not found."},404);await log(db,"renamed","category",id,name);return json({ok:true})}catch{return json({error:"Category name already exists or could not be saved."},409)}
+  }
   if(p==="/api/admin/store/orders"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_orders ORDER BY created_at DESC LIMIT 500").all();return json({orders:r.results||[]})}
   const order=p.match(/^\/api\/admin\/store\/orders\/(\d+)$/);
   if(order&&m==="PATCH"){const b=await body(request),status=String(b.status||"");if(!["pending","confirmed","processing","shipped","delivered","cancelled","returned"].includes(status))return json({error:"Invalid order status."},400);await db.prepare("UPDATE store_orders SET status=?1,updated_at=?2 WHERE id=?3").bind(status,now(),Number(order[1])).run();await log(db,"status_changed","order",order[1],status);return json({ok:true})}
