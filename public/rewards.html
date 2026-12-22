@@ -77,8 +77,8 @@ body.dark-mode .result{color:#bce7c8!important}
     <footer class="foot">© <span id="year"></span> UniBrella · Ready for Every Weather</footer>
   </div>
   <script>
-    const rewards={"3A05K2":5,"8B07M4":7,"2C08R6":8,"5D10T3":10,"9A15Y7":15};
-    function normalize(value){return value.replace(/\s+/g,"").replace(/^#/,"")}
+    const rewards={"3A052K":5,"8B074M":7,"2C086R":8,"5D103T":10,"9A157Y":15};
+    function normalize(value){return value.trim().replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
     function checkCode(){
       const key=normalize(document.getElementById("rewardCode").value);
       const result=document.getElementById("codeResult");
