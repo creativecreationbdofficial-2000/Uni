@@ -1,3 +1,4 @@
+import { handleStoreAdmin } from "./store-admin.js";
 const CUSTOMER_CODES = {"3A052K":5,"8B074M":7,"2C086R":8,"5D103T":10,"9A157Y":15};
 const ADMIN_CODES = new Set(["1A2B3C","4D5E6F","7G8H9I"]);
 const ADMIN_DISCOUNT_CODES = new Set(["4D5E6F5"]);
@@ -21,6 +22,8 @@ async function ensureAdminTables(db){
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  const storeAdminResponse=await handleStoreAdmin(request,env,validSession);
+  if(storeAdminResponse)return storeAdminResponse;
   if(url.pathname==="/api/admin/diagnostics"&&request.method==="GET"){
    const checks={worker:"admin-env-check-v1",adminPasswordConfigured:Boolean(env.ADMIN_PASSWORD),sessionSecretConfigured:Boolean(env.ADMIN_SESSION_SECRET),promoDbBound:Boolean(env.PROMO_DB),promoDbReachable:false};
    if(env.PROMO_DB){try{const probe=await env.PROMO_DB.prepare("SELECT 1 AS ok").first();checks.promoDbReachable=Number(probe?.ok)===1}catch{checks.promoDbReachable=false}}
