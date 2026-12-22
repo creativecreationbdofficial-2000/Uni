@@ -7,5 +7,13 @@
     "not_found_handling": "404-page",
     "binding": "ASSETS"
   },
-  "main": "src/index.js"
+  "main": "src/index.js",
+  "d1_databases": [
+    {
+      "binding": "PROMO_DB",
+      "database_name": "uni-promo-db",
+      "database_id": "f8381514-3109-402e-a660-41521ec939c4",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
