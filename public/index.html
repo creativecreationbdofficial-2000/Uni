@@ -165,7 +165,8 @@
       {id:3,name:"Category 03",sub:"Explore collection",tone:"#e2eee8"},
       {id:4,name:"Category 04",sub:"Explore collection",tone:"#f2e6e6"},
       {id:5,name:"Category 05",sub:"Explore collection",tone:"#e9e6f1"},
-      {id:6,name:"Category 06",sub:"Explore collection",tone:"#f4eadb"}
+      {id:6,name:"Category 06",sub:"Explore collection",tone:"#f4eadb"},
+      {id:7,name:"Premium",sub:"Signature marble collection",tone:"#f4eeee"}
     ];
     let products = [
       {id:1,name:"Everyday Classic",cat:1,price:690,tag:"EVERYDAY",desc:"A simple everyday companion.",color:"#547568",bg:"#e9eff4",shape:"classic"},
@@ -186,7 +187,7 @@
       return '<svg viewBox="0 0 220 190" fill="none" aria-hidden="true"><ellipse cx="110" cy="166" rx="66" ry="8" fill="#35594d" opacity=".08"/><path d="'+canopy+'" fill="'+color+'"/><path d="M18 91c23-18 46-18 69 0 23-18 46-18 69 0 23-18 46-18 54 0" stroke="'+rib+'" stroke-width="3" opacity=".65"/><path d="M110 13v113c0 29 38 29 38 0" stroke="#263746" stroke-width="6" stroke-linecap="round"/><path d="M110 13 64 91m46-78 46 78" stroke="#fff" stroke-width="2" opacity=".25"/><circle cx="110" cy="13" r="4" fill="#263746"/></svg>';
     }
     function categoryIcon(c){
-      const p = c.id===1 ? (products.find(x=>x.cat===1&&x.id>=9)||products.find(x=>x.cat===1)) : products.find(x=>x.cat===c.id);
+      const p = c.id===7 ? (products.find(x=>x.cat===7)||products[0]) : products.find(x=>x.cat===c.id);
       return '<div class="cat-art" style="background:'+c.tone+';border-radius:13px">'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:13px">':umbrellaSvg(p.color,p.shape))+'</div>';
     }
     function renderCategories(){
