@@ -1,0 +1,91 @@
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+const now=()=>new Date().toISOString();
+async function body(req){try{return await req.json()}catch{return {}}}
+async function tables(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE,slug TEXT NOT NULL UNIQUE,description TEXT NOT NULL DEFAULT '',image_url TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,sort_order INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_products (id INTEGER PRIMARY KEY AUTOINCREMENT,sku TEXT NOT NULL UNIQUE,name TEXT NOT NULL,category_id INTEGER,description TEXT NOT NULL DEFAULT '',price INTEGER NOT NULL CHECK(price>=0),compare_at_price INTEGER,stock INTEGER NOT NULL DEFAULT 0 CHECK(stock>=0),image_url TEXT NOT NULL DEFAULT '',tag TEXT NOT NULL DEFAULT '',featured INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,email TEXT NOT NULL DEFAULT '',district TEXT NOT NULL DEFAULT '',address TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_orders (id INTEGER PRIMARY KEY AUTOINCREMENT,order_number TEXT NOT NULL UNIQUE,customer_id INTEGER,customer_name TEXT NOT NULL,phone TEXT NOT NULL,email TEXT NOT NULL DEFAULT '',district TEXT NOT NULL,address TEXT NOT NULL,notes TEXT NOT NULL DEFAULT '',subtotal INTEGER NOT NULL,discount INTEGER NOT NULL DEFAULT 0,delivery_charge INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL,promo_code TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',payment_status TEXT NOT NULL DEFAULT 'unpaid',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_order_items (id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL,product_id INTEGER,product_name TEXT NOT NULL,sku TEXT NOT NULL DEFAULT '',quantity INTEGER NOT NULL,unit_price INTEGER NOT NULL,line_total INTEGER NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_stock_movements (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER NOT NULL,quantity_change INTEGER NOT NULL,reason TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_returns (id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL,reason TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'requested',note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',starts_at TEXT,ends_at TEXT,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS store_settings (setting_key TEXT PRIMARY KEY,setting_value TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS admin_activity (id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT NOT NULL DEFAULT 'admin',action TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id TEXT NOT NULL DEFAULT '',details TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL)").run();
+}
+async function log(db,action,type,id="",details=""){await db.prepare("INSERT INTO admin_activity(actor,action,entity_type,entity_id,details,created_at) VALUES('admin',?1,?2,?3,?4,?5)").bind(action,type,String(id),String(details).slice(0,500),now()).run()}
+export async function handleStoreAdmin(request,env,validSession){
+ const u=new URL(request.url),p=u.pathname,m=request.method;
+ if(!p.startsWith("/api/admin/store/")&&!p.startsWith("/api/store/products")&&p!=="/api/orders")return null;
+ if(!env.PROMO_DB)return json({error:"D1 database binding PROMO_DB is missing."},503);
+ if(p.startsWith("/api/admin/store/")){
+  if(!env.ADMIN_SESSION_SECRET||!await validSession(request,env.ADMIN_SESSION_SECRET))return json({error:"Unauthorized"},401);
+  try{await tables(env.PROMO_DB)}catch(e){return json({error:"Store tables could not be initialized."},503)}
+  const db=env.PROMO_DB;
+  if(p==="/api/admin/store/dashboard"&&m==="GET"){
+   const q=async sql=>(await db.prepare(sql).first())||{};
+   const [orders,sales,products,low,customers,returns]=await Promise.all([
+    q("SELECT COUNT(*) total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending FROM store_orders"),
+    q("SELECT COALESCE(SUM(total),0) total FROM store_orders WHERE status!='cancelled'"),
+    q("SELECT COUNT(*) total FROM store_products WHERE active=1"),
+    q("SELECT COUNT(*) total FROM store_products WHERE active=1 AND stock<=5"),
+    q("SELECT COUNT(*) total FROM store_customers"),
+    q("SELECT COUNT(*) total FROM store_returns WHERE status='requested'")
+   ]);
+   const promo=await db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) active FROM promo_codes").first().catch(()=>({}));
+   return json({orders:orders.total||0,pendingOrders:orders.pending||0,sales:sales.total||0,products:products.total||0,lowStock:low.total||0,customers:customers.total||0,returnRequests:returns.total||0,promoCodes:promo?.total||0,activePromoCodes:promo?.active||0});
+  }
+  if(p==="/api/admin/store/products"&&m==="GET"){const r=await db.prepare("SELECT p.*,c.name category FROM store_products p LEFT JOIN store_categories c ON c.id=p.category_id ORDER BY p.id DESC").all();return json({products:r.results||[]})}
+  if(p==="/api/admin/store/products"&&m==="POST"){
+   const b=await body(request),sku=String(b.sku||"").trim().toUpperCase(),name=String(b.name||"").trim(),price=Number(b.price),stock=Number(b.stock||0);
+   if(!/^[A-Z0-9_-]{2,32}$/.test(sku)||!name||!Number.isInteger(price)||price<0||!Number.isInteger(stock)||stock<0)return json({error:"Valid SKU, product name, price and stock are required."},400);
+   try{const r=await db.prepare("INSERT INTO store_products(sku,name,category_id,description,price,compare_at_price,stock,image_url,tag,featured,active,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,1,?11,?11)").bind(sku,name,b.category_id||null,String(b.description||""),price,b.compare_at_price||null,stock,String(b.image_url||""),String(b.tag||""),b.featured?1:0,now()).run();await log(db,"created","product",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"SKU already exists or product could not be saved."},409)}
+  }
+  const product=p.match(/^\/api\/admin\/store\/products\/(\d+)$/);
+  if(product&&m==="PATCH"){
+   const id=Number(product[1]),b=await body(request),fields=["name","description","price","compare_at_price","stock","image_url","tag","featured","active","category_id"],sets=[],vals=[];
+   for(const k of fields)if(b[k]!==undefined){sets.push(k+"=?");vals.push(["featured","active"].includes(k)?(b[k]?1:0):b[k])}
+   if(!sets.length)return json({error:"No changes supplied."},400);sets.push("updated_at=?");vals.push(now(),id);
+   try{await db.prepare("UPDATE store_products SET "+sets.join(",")+" WHERE id=?").bind(...vals).run();await log(db,"updated","product",id,JSON.stringify(b));return json({ok:true})}catch{return json({error:"Product update failed."},400)}
+  }
+  if(p==="/api/admin/store/categories"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_categories ORDER BY sort_order,id").all();return json({categories:r.results||[]})}
+  if(p==="/api/admin/store/categories"&&m==="POST"){
+   const b=await body(request),name=String(b.name||"").trim(),slug=String(b.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,"-")).replace(/^-|-$/g,"");if(!name||!slug)return json({error:"Category name is required."},400);
+   try{const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(b.sort_order||0),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
+  }
+  if(p==="/api/admin/store/orders"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_orders ORDER BY created_at DESC LIMIT 500").all();return json({orders:r.results||[]})}
+  const order=p.match(/^\/api\/admin\/store\/orders\/(\d+)$/);
+  if(order&&m==="PATCH"){const b=await body(request),status=String(b.status||"");if(!["pending","confirmed","processing","shipped","delivered","cancelled","returned"].includes(status))return json({error:"Invalid order status."},400);await db.prepare("UPDATE store_orders SET status=?1,updated_at=?2 WHERE id=?3").bind(status,now(),Number(order[1])).run();await log(db,"status_changed","order",order[1],status);return json({ok:true})}
+  if(p==="/api/admin/store/customers"&&m==="GET"){const r=await db.prepare("SELECT c.*,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value FROM store_customers c LEFT JOIN store_orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY c.created_at DESC LIMIT 500").all();return json({customers:r.results||[]})}
+  if(p==="/api/admin/store/stock"&&m==="GET"){const r=await db.prepare("SELECT s.*,p.name product,p.sku FROM store_stock_movements s JOIN store_products p ON p.id=s.product_id ORDER BY s.created_at DESC LIMIT 300").all();return json({movements:r.results||[]})}
+  if(p==="/api/admin/store/stock"&&m==="POST"){const b=await body(request),id=Number(b.product_id),change=Number(b.quantity_change);if(!id||!Number.isInteger(change)||!change)return json({error:"Product and stock adjustment are required."},400);const r=await db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3 AND stock+?1>=0").bind(change,now(),id).run();if(r.meta?.changes!==1)return json({error:"Stock adjustment failed or would make stock negative."},400);await db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,?3,?4,?5)").bind(id,change,String(b.reason||"manual adjustment"),String(b.note||""),now()).run();await log(db,"stock_adjusted","product",id,String(change));return json({ok:true})}
+  if(p==="/api/admin/store/returns"&&m==="GET"){const r=await db.prepare("SELECT r.*,o.order_number,o.customer_name FROM store_returns r JOIN store_orders o ON o.id=r.order_id ORDER BY r.created_at DESC").all();return json({returns:r.results||[]})}
+  if(p==="/api/admin/store/returns"&&m==="POST"){const b=await body(request),id=Number(b.order_id),reason=String(b.reason||"").trim();if(!id||!reason)return json({error:"Order and return reason are required."},400);const r=await db.prepare("INSERT INTO store_returns(order_id,reason,created_at,updated_at) VALUES(?1,?2,?3,?3)").bind(id,reason,now()).run();await log(db,"return_requested","order",id,reason);return json({ok:true,id:r.meta?.last_row_id})}
+  if(p==="/api/admin/store/settings"&&m==="GET"){const r=await db.prepare("SELECT setting_key,setting_value,updated_at FROM store_settings ORDER BY setting_key").all();return json({settings:r.results||[]})}
+  if(p==="/api/admin/store/settings"&&m==="PUT"){const b=await body(request);if(!b||typeof b!=="object"||Array.isArray(b))return json({error:"Settings object required."},400);for(const [k,v] of Object.entries(b)){if(!/^[a-z0-9_.-]{2,60}$/i.test(k))continue;await db.prepare("INSERT INTO store_settings(setting_key,setting_value,updated_at) VALUES(?1,?2,?3) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at").bind(k,String(v),now()).run()}await log(db,"updated","settings","",Object.keys(b).join(","));return json({ok:true})}
+  if(p==="/api/admin/store/campaigns"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_campaigns ORDER BY created_at DESC").all();return json({campaigns:r.results||[]})}
+  if(p==="/api/admin/store/campaigns"&&m==="POST"){const b=await body(request),title=String(b.title||"").trim();if(!title)return json({error:"Campaign title is required."},400);const r=await db.prepare("INSERT INTO store_campaigns(title,message,starts_at,ends_at,created_at) VALUES(?1,?2,?3,?4,?5)").bind(title,String(b.message||""),b.starts_at||null,b.ends_at||null,now()).run();await log(db,"created","campaign",r.meta?.last_row_id,title);return json({ok:true,id:r.meta?.last_row_id})}
+  if(p==="/api/admin/store/activity"&&m==="GET"){const r=await db.prepare("SELECT * FROM admin_activity ORDER BY created_at DESC LIMIT 300").all();return json({activity:r.results||[]})}
+  return json({error:"Store admin endpoint not found."},404);
+ }
+ if(p==="/api/store/products"&&m==="GET"){
+  try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,sku,name,category_id,description,price,compare_at_price,stock,image_url,tag,featured FROM store_products WHERE active=1 ORDER BY id").all();return json({products:r.results||[]})}catch{return json({error:"Store catalogue unavailable."},503)}
+ }
+ if(p==="/api/orders"&&m==="POST"){
+  try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
+  const b=await body(request),items=Array.isArray(b.items)?b.items:[],name=String(b.customer_name||"").trim(),phone=String(b.phone||"").trim(),district=String(b.district||"").trim(),address=String(b.address||"").trim();
+  if(!name||!phone||!district||!address||!items.length)return json({error:"Customer details and at least one item are required."},400);
+  const db=env.PROMO_DB,valid=[];let subtotal=0;
+  for(const item of items){const id=Number(item.product_id),qty=Number(item.quantity);if(!Number.isInteger(id)||!Number.isInteger(qty)||qty<1||qty>50)return json({error:"Invalid order item."},400);const p=await db.prepare("SELECT id,sku,name,price,stock FROM store_products WHERE id=?1 AND active=1").bind(id).first();if(!p||p.stock<qty)return json({error:"A product is unavailable or has insufficient stock."},409);subtotal+=p.price*qty;valid.push({...p,quantity:qty,line_total:p.price*qty})}
+  const discount=Math.max(0,Math.min(subtotal,Number(b.discount)||0)),delivery=Math.max(0,Number(b.delivery_charge)||0),total=subtotal-discount+delivery,stamp=now(),orderNo="UB-"+Date.now().toString(36).toUpperCase();
+  try{
+   const existing=await db.prepare("SELECT id FROM store_customers WHERE phone=?1").bind(phone).first();let customerId=existing?.id;
+   if(customerId)await db.prepare("UPDATE store_customers SET name=?1,email=?2,district=?3,address=?4,updated_at=?5 WHERE id=?6").bind(name,String(b.email||""),district,address,stamp,customerId).run();
+   else{const cr=await db.prepare("INSERT INTO store_customers(name,phone,email,district,address,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,phone,String(b.email||""),district,address,stamp).run();customerId=cr.meta?.last_row_id}
+   const or=await db.prepare("INSERT INTO store_orders(order_number,customer_id,customer_name,phone,email,district,address,notes,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,'pending','unpaid',?14,?14)").bind(orderNo,customerId,name,phone,String(b.email||""),district,address,String(b.notes||""),subtotal,discount,delivery,total,String(b.promo_code||""),stamp).run();const orderId=or.meta?.last_row_id;
+   for(const p of valid){await db.prepare("INSERT INTO store_order_items(order_id,product_id,product_name,sku,quantity,unit_price,line_total) VALUES(?1,?2,?3,?4,?5,?6,?7)").bind(orderId,p.id,p.name,p.sku,p.quantity,p.price,p.line_total).run();await db.prepare("UPDATE store_products SET stock=stock-?1,updated_at=?2 WHERE id=?3").bind(p.quantity,stamp,p.id).run();await db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,'order',?3,?4)").bind(p.id,-p.quantity,orderNo,stamp).run()}
+   await log(db,"order_created","order",orderId,orderNo);return json({ok:true,order_number:orderNo,order_id:orderId,total});
+  }catch{return json({error:"Order could not be saved. Please retry."},503)}
+ }
+ return null;
+}
