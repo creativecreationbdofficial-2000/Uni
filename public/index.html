@@ -153,7 +153,7 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-label="Your order list">
       <div class="drawer-head"><h3>Your order list <span id="drawerTotalCount">(0)</span></h3><button class="close-btn" id="closeCart" aria-label="Close">×</button></div>
       <div class="cart-items" id="cartItems"></div>
-      <div class="cart-foot"><div class="cart-total"><span>Estimated total</span><span id="cartTotal">৳0</span></div><p class="cart-hint">এটি শুধু একটি অর্ডার তালিকা। কোনো অনলাইন পেমেন্ট নেওয়া হয় না এবং এখানে অর্ডার সার্ভারে জমা হয় না। বিস্তারিত পাঠাতে কপি করা তালিকাটি UniBrella-র যোগাযোগের মাধ্যমে পাঠাতে হবে।</p></div>
+      <div class="cart-foot"><button class="cart-item-order go-order" id="goToOrder">Order All Products</button><div class="cart-total"><span>Estimated total</span><span id="cartTotal">৳0</span></div><p class="cart-hint">এটি শুধু একটি অর্ডার তালিকা। কোনো অনলাইন পেমেন্ট নেওয়া হয় না এবং এখানে অর্ডার সার্ভারে জমা হয় না। বিস্তারিত পাঠাতে কপি করা তালিকাটি UniBrella-র যোগাযোগের মাধ্যমে পাঠাতে হবে।</p></div>
     </aside>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -209,13 +209,14 @@
       document.getElementById("cartCount").textContent=count;
       document.getElementById("drawerTotalCount").textContent="("+count+")";
       document.getElementById("cartTotal").textContent=money(total);
-      document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty},index)=>'<div class="cart-item"><div class="cart-thumb">'+umbrellaSvg(p.color,p.shape)+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-item-actions">'+(index===0?'<button class="cart-item-order" id="goToOrder">Order</button>':'')+'<button class="remove" data-remove="'+p.id+'">Remove</button></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
+      document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty})=>'<div class="cart-item"><div class="cart-thumb">'+umbrellaSvg(p.color,p.shape)+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-item-actions"><button class="cart-item-order" data-order-single="'+p.id+'">Order</button><button class="remove" data-remove="'+p.id+'">Remove</button></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
     }
     function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
     function setCategory(id){activeCategory=Number(id);renderCategories();renderProducts();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}
     function openCart(){document.getElementById("drawerBackdrop").classList.add("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","false")}
     function closeCart(){document.getElementById("drawerBackdrop").classList.remove("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","true")}
     document.addEventListener("click",e=>{
+      const singleOrder=e.target.closest("[data-order-single]");if(singleOrder){location.href="checkout.html?item="+encodeURIComponent(singleOrder.dataset.orderSingle);return}
       const order=e.target.closest("#goToOrder");if(order){if(!cart.size){toast("Your order list is empty");return}location.href="checkout.html";return}
       const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
       const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();return}
