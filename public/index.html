@@ -160,7 +160,7 @@
 
   <script>
     const categories = [
-      {id:1,name:"Category 01",sub:"Explore collection",tone:"#e9eff4"},
+      {id:1,name:"Premium",sub:"Signature marble collection",tone:"#e9eff4"},
       {id:2,name:"Category 02",sub:"Explore collection",tone:"#f8ebd4"},
       {id:3,name:"Category 03",sub:"Explore collection",tone:"#e2eee8"},
       {id:4,name:"Category 04",sub:"Explore collection",tone:"#f2e6e6"},
@@ -187,7 +187,7 @@
     }
     function categoryIcon(c){
       const p = products.find(x=>x.cat===c.id);
-      return '<div class="cat-art" style="background:'+c.tone+';border-radius:13px">'+umbrellaSvg(p.color,p.shape)+'</div>';
+      return '<div class="cat-art" style="background:'+c.tone+';border-radius:13px">'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:13px">':umbrellaSvg(p.color,p.shape))+'</div>';
     }
     function renderCategories(){
       const countLabel=String(categories.length).padStart(2,"0");
@@ -201,7 +201,7 @@
       const sort = document.getElementById("sortSelect").value;
       if(sort==="low")list.sort((a,b)=>a.price-b.price);
       if(sort==="high")list.sort((a,b)=>b.price-a.price);
-      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+umbrellaSvg(p.color,p.shape)+'</div><div class="product-info"><div class="product-cat">CATEGORY 0'+p.cat+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
+      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">':umbrellaSvg(p.color,p.shape))+'</div><div class="product-info"><div class="product-cat">CATEGORY 0'+p.cat+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
     }
     function renderCart(){
       const entries = [...cart.entries()].map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product);
@@ -243,7 +243,7 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
     document.getElementById("year").textContent=new Date().getFullYear();
     renderCategories();renderProducts();renderCart();
-    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.products)||!d.products.length)return;products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic"}));renderCategories();renderProducts();renderCart()}).catch(()=>{});
+    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.products)||!d.products.length)return;products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic",image_url:x.image_url||""}));renderCategories();renderProducts();renderCart()}).catch(()=>{});
   </script>
 </body>
 </html>
