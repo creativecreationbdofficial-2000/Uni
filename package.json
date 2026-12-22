@@ -4,6 +4,7 @@
   "private": true,
   "description": "UniBrella umbrella storefront",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "npm run check && node scripts/build.mjs",
+    "check": "node --check src/index.js && node --check src/store-admin.js"
   }
 }
