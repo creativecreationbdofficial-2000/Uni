@@ -52,7 +52,7 @@ const storedCart=new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]"
 const singleProductId=Number(new URLSearchParams(location.search).get("item"))||0;
 let cart=singleProductId?new Map(storedCart.has(singleProductId)?[[singleProductId,storedCart.get(singleProductId)]]:[]):new Map(storedCart);
 const money=n=>"৳"+n.toLocaleString("en-BD");
-const promoRates={"7AB05CD9X":5,"4MN07QR2T":7,"9LK08WX6B":8,"2TR10JK3M":10,"6QV15BC4R":15};
+const promoRates={"3A05K2":5,"8B07M4":7,"2C08R6":8,"5D10T3":10,"9A15Y7":15};
 let appliedPromo="",promoRate=0;
 function cartSubtotal(){return [...cart.entries()].reduce((n,[id,q])=>n+(products.find(x=>x.id===id)?.price||0)*q,0)}
 function render(){const rows=[...cart.entries()].map(([id,q])=>({p:products.find(x=>x.id===id),q})).filter(x=>x.p);document.getElementById("items").innerHTML=rows.length?rows.map(({p,q})=>'<div class="item"><div><strong>'+p.name+'</strong><small>Quantity: '+q+' · '+money(p.price)+' each</small><br><button class="remove" data-remove="'+p.id+'">Remove</button></div><b>'+money(p.price*q)+'</b></div>').join(""):'<p class="empty">Your cart is empty. Return to the store and add an umbrella first.</p>';const subtotal=cartSubtotal(),discount=Math.round(subtotal*promoRate/100);document.getElementById("subtotal").textContent=money(subtotal);document.getElementById("discountLine").hidden=!promoRate;document.getElementById("discountAmount").textContent="−"+money(discount);document.getElementById("total").textContent=money(subtotal-discount);document.querySelector(".submit").disabled=!rows.length;document.querySelector(".submit").style.opacity=rows.length?1:.5}
