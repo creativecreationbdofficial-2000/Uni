@@ -76,7 +76,7 @@ export async function handleStoreAdmin(request,env,validSession){
   return json({error:"Store admin endpoint not found."},404);
  }
  if(p==="/api/store/products"&&m==="GET"){
-  try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,sku,name,category_id,description,price,compare_at_price,stock,image_url,tag,color,bg,shape,featured FROM store_products WHERE active=1 ORDER BY id").all();return json({products:r.results||[]})}catch{return json({error:"Store catalogue unavailable."},503)}
+  try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,sku,name,category_id,description,price,compare_at_price,stock,image_url,tag,color,bg,shape,featured,active FROM store_products WHERE active=1 ORDER BY id").all();return json({products:r.results||[]})}catch{return json({error:"Store catalogue unavailable."},503)}
  }
  if(p==="/api/orders"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
