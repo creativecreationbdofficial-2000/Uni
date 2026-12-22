@@ -10,7 +10,7 @@ async function makeSession(secret){const payload=b64url(encoder.encode(JSON.stri
 async function validSession(request,secret){try{const cookie=request.headers.get("Cookie")||"";const token=cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith("ub_admin="))?.slice(9);if(!token)return false;const [payload,signature]=token.split(".");if(!payload||!signature)return false;const key=await hmacKey(secret);if(!await crypto.subtle.verify("HMAC",key,fromB64url(signature),encoder.encode(payload)))return false;const data=JSON.parse(new TextDecoder().decode(fromB64url(payload)));return data.role==="admin"&&data.exp>Date.now()}catch{return false}}
 async function readJson(request){try{return await request.json()}catch{return {}}}
 async function readCode(request){const body=await readJson(request);return String(body.code||"").trim().replace(/\s+/g,"").replace(/^#/,"").toUpperCase()}
-async function customerDiscount(env,code){if(env.PROMO_DB){try{const row=await env.PROMO_DB.prepare("SELECT discount FROM promo_codes WHERE code=?1 AND active=1").bind(code).first();if(row)return Number(row.discount)}catch{}}return CUSTOMER_CODES[code]||0}
+async function customerDiscount(env,code){if(env.PROMO_DB){try{const row=await env.PROMO_DB.prepare("SELECT discount FROM promo_codes WHERE code=?1 AND active=1").bind(code).first();return row&&Number(row.active)===1?Number(row.discount):0}catch{}}return CUSTOMER_CODES[code]||0}
 function cookie(value,maxAge){return "ub_admin="+value+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge}
 export default {
  async fetch(request,env){
@@ -20,7 +20,7 @@ export default {
    const body=await readJson(request);const supplied=encoder.encode(String(body.password||""));const expected=encoder.encode(env.ADMIN_PASSWORD);
    const a=await crypto.subtle.digest("SHA-256",supplied),b=await crypto.subtle.digest("SHA-256",expected);const aa=new Uint8Array(a),bb=new Uint8Array(b);let diff=aa.length^bb.length;for(let i=0;i<Math.max(aa.length,bb.length);i++)diff|=(aa[i%aa.length]||0)^(bb[i%bb.length]||0);
    if(diff!==0)return json({error:"Incorrect admin password."},401);
-   const token=await makeSession(env.ADMIN_SESSION_SECRET);return json({ok:true},{status:200,headers:{}}).then(response=>new Response(response.body,{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":cookie(token,28800)}}));
+   const token=await makeSession(env.ADMIN_SESSION_SECRET);return json({ok:true},200,{"set-cookie":cookie(token,28800)});
   }
   if(url.pathname==="/api/admin/logout"&&request.method==="POST")return json({ok:true},200,{"set-cookie":cookie("",0)});
   if(url.pathname.startsWith("/api/admin/")){
