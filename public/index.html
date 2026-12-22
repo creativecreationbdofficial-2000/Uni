@@ -186,7 +186,7 @@
       return '<svg viewBox="0 0 220 190" fill="none" aria-hidden="true"><ellipse cx="110" cy="166" rx="66" ry="8" fill="#35594d" opacity=".08"/><path d="'+canopy+'" fill="'+color+'"/><path d="M18 91c23-18 46-18 69 0 23-18 46-18 69 0 23-18 46-18 54 0" stroke="'+rib+'" stroke-width="3" opacity=".65"/><path d="M110 13v113c0 29 38 29 38 0" stroke="#263746" stroke-width="6" stroke-linecap="round"/><path d="M110 13 64 91m46-78 46 78" stroke="#fff" stroke-width="2" opacity=".25"/><circle cx="110" cy="13" r="4" fill="#263746"/></svg>';
     }
     function categoryIcon(c){
-      const p = products.find(x=>x.cat===c.id);
+      const p = c.id===1 ? (products.find(x=>x.cat===1&&x.id>=9)||products.find(x=>x.cat===1)) : products.find(x=>x.cat===c.id);
       return '<div class="cat-art" style="background:'+c.tone+';border-radius:13px">'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:13px">':umbrellaSvg(p.color,p.shape))+'</div>';
     }
     function renderCategories(){
@@ -201,7 +201,7 @@
       const sort = document.getElementById("sortSelect").value;
       if(sort==="low")list.sort((a,b)=>a.price-b.price);
       if(sort==="high")list.sort((a,b)=>b.price-a.price);
-      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">':umbrellaSvg(p.color,p.shape))+'</div><div class="product-info"><div class="product-cat">CATEGORY 0'+p.cat+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
+      document.getElementById("productGrid").innerHTML = list.length ? list.map(p=>'<article class="product-card"><div class="product-visual" style="background:'+p.bg+'"><span class="product-tag">'+p.tag+'</span>'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover">':umbrellaSvg(p.color,p.shape))+'</div><div class="product-info"><div class="product-cat">'+categories[p.cat-1].name.toUpperCase()+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add-btn" data-add="'+p.id+'" aria-label="Add '+p.name+' to order list">+</button></div></div></article>').join("") : '<div class="empty-state">No umbrellas found. Try another search or category.</div>';
     }
     function renderCart(){
       const entries = [...cart.entries()].map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product);
@@ -209,7 +209,7 @@
       document.getElementById("cartCount").textContent=count;
       document.getElementById("drawerTotalCount").textContent="("+count+")";
       document.getElementById("cartTotal").textContent=money(total);
-      document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty})=>'<div class="cart-item"><div class="cart-thumb">'+umbrellaSvg(p.color,p.shape)+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-item-actions"><button class="cart-item-order" data-order-single="'+p.id+'">Order</button><button class="remove" data-remove="'+p.id+'">Remove</button></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
+      document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty})=>'<div class="cart-item"><div class="cart-thumb">'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">' : umbrellaSvg(p.color,p.shape))+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-item-actions"><button class="cart-item-order" data-order-single="'+p.id+'">Order</button><button class="remove" data-remove="'+p.id+'">Remove</button></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
     }
     function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
     function setCategory(id){activeCategory=Number(id);renderCategories();renderProducts();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}
