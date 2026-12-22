@@ -87,6 +87,7 @@ body.dark-mode .result{color:#bce7c8!important}
       const invalid=document.getElementById("invalidCard");
       card.classList.remove("show");
       card.hidden=true;
+      document.getElementById("downloadWrap").classList.remove("show");
       invalid.classList.remove("show");
       invalid.hidden=true;
       if(!key){result.textContent="Please enter your reward code.";result.style.color="#a14e4e";return}
@@ -99,6 +100,7 @@ body.dark-mode .result{color:#bce7c8!important}
         card.classList.remove("show");
         void card.offsetWidth;
         card.classList.add("show");
+        document.getElementById("downloadWrap").classList.add("show");
         card.scrollIntoView({behavior:"smooth",block:"center"});
       }else{
         result.textContent="";
