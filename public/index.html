@@ -167,7 +167,7 @@
       {id:5,name:"Category 05",sub:"Explore collection",tone:"#e9e6f1"},
       {id:6,name:"Category 06",sub:"Explore collection",tone:"#f4eadb"}
     ];
-    const products = [
+    let products = [
       {id:1,name:"Everyday Classic",cat:1,price:690,tag:"EVERYDAY",desc:"A simple everyday companion.",color:"#547568",bg:"#e9eff4",shape:"classic"},
       {id:2,name:"City Compact",cat:2,price:850,tag:"COMPACT",desc:"Compact style for days on the go.",color:"#c8794b",bg:"#f8ebd4",shape:"compact"},
       {id:3,name:"Breeze Wind Guard",cat:3,price:1190,tag:"WIND READY",desc:"A sturdy style for breezy days.",color:"#3f7868",bg:"#e2eee8",shape:"wind"},
@@ -243,6 +243,7 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
     document.getElementById("year").textContent=new Date().getFullYear();
     renderCategories();renderProducts();renderCart();
+    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.products)||!d.products.length)return;products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic"}));renderCategories();renderProducts();renderCart()}).catch(()=>{});
   </script>
 </body>
 </html>
