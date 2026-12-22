@@ -21,6 +21,11 @@ async function ensureAdminTables(db){
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==="/api/admin/diagnostics"&&request.method==="GET"){
+   const checks={worker:"admin-env-check-v1",adminPasswordConfigured:Boolean(env.ADMIN_PASSWORD),sessionSecretConfigured:Boolean(env.ADMIN_SESSION_SECRET),promoDbBound:Boolean(env.PROMO_DB),promoDbReachable:false};
+   if(env.PROMO_DB){try{const probe=await env.PROMO_DB.prepare("SELECT 1 AS ok").first();checks.promoDbReachable=Number(probe?.ok)===1}catch{checks.promoDbReachable=false}}
+   return json(checks);
+  }
   if(url.pathname==="/api/admin/login"&&request.method==="POST"){
    if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return json({error:"Admin login is not configured. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Worker secrets."},503);
    const body=await readJson(request);const supplied=encoder.encode(String(body.password||""));const expected=encoder.encode(env.ADMIN_PASSWORD);
