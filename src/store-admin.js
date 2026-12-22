@@ -66,7 +66,7 @@ export async function handleStoreAdmin(request,env,validSession){
    const b=await body(request),name=String(b.name||"").trim(),slug=String(b.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,"-")).replace(/^-|-$/g,"");if(!name||!slug)return json({error:"Category name is required."},400);
    try{const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(b.sort_order||0),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
   }
-  const category=p.match(/^\/api\/admin\/store\/categories\/(\\d+)$/);
+  const category=p.match(/^\/api\/admin\/store\/categories\/(\d+)$/);
   if(category&&m==="PATCH"){
    const id=Number(category[1]),b=await body(request),name=String(b.name||"").trim();
    if(!name)return json({error:"A category name is required."},400);
