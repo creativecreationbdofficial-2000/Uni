@@ -179,7 +179,12 @@
       {id:8,name:"Weekend Fold",cat:2,price:780,tag:"TRAVEL PICK",desc:"Easy-to-carry everyday style.",color:"#b76d71",bg:"#f8ebd4",shape:"compact"}
     ];
     const cart = new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]"));
-    let activeCategory = 0;
+    let activeCategory = Number(new URLSearchParams(location.search).get("category"))||0;
+    const pageStateKey="unibrella-scroll:"+location.pathname+location.search+location.hash;
+    if("scrollRestoration" in history)history.scrollRestoration="manual";
+    let scrollSaveTimer=0;
+    window.addEventListener("scroll",()=>{clearTimeout(scrollSaveTimer);scrollSaveTimer=setTimeout(()=>sessionStorage.setItem(pageStateKey,String(window.scrollY)),120)},{passive:true});
+    function saveStoreViewState(){const params=new URLSearchParams(location.search);if(activeCategory)params.set("category",String(activeCategory));else params.delete("category");const q=document.getElementById("searchInput")?.value.trim()||"";if(q)params.set("q",q);else params.delete("q");const sort=document.getElementById("sortSelect")?.value||"featured";if(sort!=="featured")params.set("sort",sort);else params.delete("sort");const query=params.toString();history.replaceState(null,"",location.pathname+(query?"?"+query:"")+(location.hash||""));}
     const money = n => "৳" + n.toLocaleString("en-BD");
     function umbrellaSvg(color,shape="classic"){
       const canopy = shape==="dome" ? "M22 91C28 39 65 15 110 15s82 24 88 76H22Z" : shape==="compact" ? "M25 91C31 43 65 20 110 20s79 23 85 71H25Z" : "M18 91C27 39 61 13 110 13s83 26 92 78H18Z";
@@ -214,20 +219,22 @@
       document.getElementById("cartItems").innerHTML=entries.length?entries.map(({product:p,qty})=>'<div class="cart-item"><div class="cart-thumb">'+(p.image_url?'<img src="'+p.image_url+'" alt="'+p.name+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">' : umbrellaSvg(p.color,p.shape))+'</div><div class="cart-detail"><strong>'+p.name+'</strong><small>'+money(p.price)+' each</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button data-qty="'+p.id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-item-actions"><button class="cart-item-order" data-order-single="'+p.id+'">Order</button><button class="remove" data-remove="'+p.id+'">Remove</button></div></div>').join(""):'<div class="empty-state">Your order list is empty.<br>Explore the collection and add a favourite.</div>';
     }
     function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
-    function setCategory(id){activeCategory=Number(id);renderCategories();renderProducts();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}
+    function setCategory(id){activeCategory=Number(id);renderCategories();renderProducts();saveStoreViewState();document.getElementById("shop").scrollIntoView({behavior:"smooth"})}
     function openCart(){document.getElementById("drawerBackdrop").classList.add("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","false")}
     function closeCart(){document.getElementById("drawerBackdrop").classList.remove("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","true")}
     document.addEventListener("click",e=>{
       const singleOrder=e.target.closest("[data-order-single]");if(singleOrder){location.href="checkout.html?item="+encodeURIComponent(singleOrder.dataset.orderSingle);return}
       const order=e.target.closest("#goToOrder");if(order){if(!cart.size){toast("Your order list is empty");return}location.href="checkout.html";return}
       const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
-      const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();return}
+      const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();saveStoreViewState();return}
       const add=e.target.closest("[data-add]");if(add){const id=Number(add.dataset.add);cart.set(id,(cart.get(id)||0)+1);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();toast("Added to your order list");return}
       const qty=e.target.closest("[data-qty]");if(qty){const id=Number(qty.dataset.qty),next=(cart.get(id)||0)+Number(qty.dataset.delta);if(next<=0)cart.delete(id);else cart.set(id,next);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
       const remove=e.target.closest("[data-remove]");if(remove){cart.delete(Number(remove.dataset.remove));localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
     });
-    document.getElementById("searchInput").addEventListener("input",renderProducts);
-    document.getElementById("sortSelect").addEventListener("change",renderProducts);
+    document.getElementById("searchInput").value=new URLSearchParams(location.search).get("q")||"";
+    document.getElementById("sortSelect").value=new URLSearchParams(location.search).get("sort")||"featured";
+    document.getElementById("searchInput").addEventListener("input",()=>{renderProducts();saveStoreViewState()});
+    document.getElementById("sortSelect").addEventListener("change",()=>{renderProducts();saveStoreViewState()});
     document.getElementById("searchFocus").addEventListener("click",()=>{document.getElementById("shop").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("searchInput").focus(),350)});
     const menuButton=document.getElementById("mobileShop");
     const mobileMenu=document.getElementById("mobileMenu");
@@ -246,7 +253,7 @@
     document.getElementById("year").textContent=new Date().getFullYear();
     renderCategories();renderProducts();renderCart();
     fetch("/api/store/categories",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.categories))return;const fallback=categories;categories=d.categories.map(c=>{const old=fallback.find(x=>Number(x.id)===Number(c.id));return {id:Number(c.id),name:c.name,sub:c.description||"Explore collection",tone:old?.tone||"#e9eff4"};});if(activeCategory&&!categories.some(c=>c.id===activeCategory))activeCategory=0;renderCategories();renderProducts()}).catch(()=>{});
-    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.products))return;products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic",image_url:x.image_url||""}));renderCategories();renderProducts();renderCart()}).catch(()=>{});
+    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.products)){products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic",image_url:x.image_url||""}));renderCategories();renderProducts();renderCart()}const savedY=Number(sessionStorage.getItem(pageStateKey));if(Number.isFinite(savedY)&&savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"instant"}),80)}).catch(()=>{const savedY=Number(sessionStorage.getItem(pageStateKey));if(savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"instant"}),80)});
   </script>
 </body>
 </html>
