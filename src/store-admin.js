@@ -64,7 +64,14 @@ export async function handleStoreAdmin(request,env,validSession){
   if(p==="/api/admin/store/categories"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_categories ORDER BY sort_order,id").all();return json({categories:r.results||[]})}
   if(p==="/api/admin/store/categories"&&m==="POST"){
    const b=await body(request),name=String(b.name||"").trim(),slug=String(b.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,"-")).replace(/^-|-$/g,"");if(!name||!slug)return json({error:"Category name is required."},400);
-   try{const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(b.sort_order||0),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
+   try{const next=await db.prepare("SELECT COALESCE(MAX(sort_order),0)+1 AS next_order FROM store_categories WHERE active=1").first();const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(next?.next_order||1),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
+  }
+  if(p==="/api/admin/store/categories/reorder"&&m==="POST"){
+   const b=await body(request),ids=Array.isArray(b.ids)?b.ids.map(Number):[];
+   const current=await db.prepare("SELECT id FROM store_categories WHERE active=1 ORDER BY sort_order,id").all();
+   const expected=(current.results||[]).map(x=>Number(x.id));
+   if(ids.length!==expected.length||new Set(ids).size!==ids.length||ids.some(id=>!expected.includes(id)))return json({error:"The category list changed. Refresh the Categories section and try again."},409);
+   try{for(let i=0;i<ids.length;i++)await db.prepare("UPDATE store_categories SET sort_order=?1,updated_at=?2 WHERE id=?3 AND active=1").bind(i+1,now(),ids[i]).run();await log(db,"reordered","category","",ids.join(","));return json({ok:true,ids})}catch{return json({error:"Category order could not be saved."},500)}
   }
   const category=p.match(/^\/api\/admin\/store\/categories\/(\d+)$/);
   if(category&&m==="PATCH"){
