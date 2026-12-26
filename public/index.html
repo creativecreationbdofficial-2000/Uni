@@ -269,7 +269,8 @@
     function openCart(){document.getElementById("drawerBackdrop").classList.add("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","false")}
     function closeCart(){document.getElementById("drawerBackdrop").classList.remove("open");document.getElementById("drawerBackdrop").setAttribute("aria-hidden","true")}
     document.addEventListener("click",e=>{
-      const singleOrder=e.target.closest("[data-order-single]");if(singleOrder){location.href="checkout.html?item="+encodeURIComponent(singleOrder.dataset.orderSingle);return}\n      const productCard=e.target.closest("[data-product-view]");if(productCard&&!e.target.closest("[data-add]")){openProductDetails(productCard.dataset.productView);return}
+      const singleOrder=e.target.closest("[data-order-single]");if(singleOrder){location.href="checkout.html?item="+encodeURIComponent(singleOrder.dataset.orderSingle);return}
+      const productCard=e.target.closest("[data-product-view]");if(productCard&&!e.target.closest("[data-add]")){openProductDetails(productCard.dataset.productView);return}
       const order=e.target.closest("#goToOrder");if(order){if(!cart.size){toast("Your order list is empty");return}location.href="checkout.html";return}
       const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
       const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();saveStoreViewState();return}
