@@ -69,7 +69,7 @@ export async function handleStoreAdmin(request,env,validSession){
    if(!sets.length)return json({error:"No changes supplied."},400);sets.push("updated_at=?");vals.push(now(),id);
    try{await db.prepare("UPDATE store_products SET "+sets.join(",")+" WHERE id=?").bind(...vals).run();await log(db,"updated","product",id,JSON.stringify(b));return json({ok:true})}catch{return json({error:"Product update failed."},400)}
   }
-  if(p==="/api/admin/store/categories"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_categories ORDER BY sort_order,id").all();return json({categories:r.results||[]})}
+  if(p==="/api/admin/store/categories"&&m==="GET"){const r=await db.prepare("SELECT c.*,(SELECT COUNT(*) FROM store_products p WHERE p.category_id=c.id AND p.active=1) AS product_count FROM store_categories c ORDER BY c.sort_order,c.id").all();return json({categories:r.results||[]})}
   if(p==="/api/admin/store/categories"&&m==="POST"){
    const b=await body(request),name=String(b.name||"").trim(),slug=String(b.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,"-")).replace(/^-|-$/g,"");if(!name||!slug)return json({error:"Category name is required."},400);
    try{const next=await db.prepare("SELECT COALESCE(MAX(sort_order),0)+1 AS next_order FROM store_categories WHERE active=1").first();const r=await db.prepare("INSERT INTO store_categories(name,slug,description,image_url,sort_order,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?6)").bind(name,slug,String(b.description||""),String(b.image_url||""),Number(next?.next_order||1),now()).run();await log(db,"created","category",r.meta?.last_row_id,name);return json({ok:true,id:r.meta?.last_row_id})}catch{return json({error:"Category name or slug already exists."},409)}
