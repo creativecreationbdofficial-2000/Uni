@@ -64,8 +64,8 @@ export async function handleStoreAdmin(request,env,validSession){
   }
   const product=p.match(/^\/api\/admin\/store\/products\/(\d+)$/);
   if(product&&m==="PATCH"){
-   const id=Number(product[1]),b=await body(request),fields=["name","description","price","compare_at_price","stock","image_url","tag","featured","active","category_id"],sets=[],vals=[];
-   for(const k of fields)if(b[k]!==undefined){sets.push(k+"=?");vals.push(["featured","active"].includes(k)?(b[k]?1:0):b[k])}
+   const id=Number(product[1]),b=await body(request),fields=["sku","name","description","price","compare_at_price","stock","image_url","tag","featured","active","category_id"],sets=[],vals=[];
+   for(const k of fields)if(b[k]!==undefined){if(k==="sku"){const sku=String(b[k]||"").trim().toUpperCase();if(!/^[A-Z0-9_-]{2,32}$/.test(sku))return json({error:"Valid SKU is required."},400);sets.push("sku=?");vals.push(sku)}else{sets.push(k+"=?");vals.push(["featured","active"].includes(k)?(b[k]?1:0):b[k])}}
    if(!sets.length)return json({error:"No changes supplied."},400);sets.push("updated_at=?");vals.push(now(),id);
    try{await db.prepare("UPDATE store_products SET "+sets.join(",")+" WHERE id=?").bind(...vals).run();await log(db,"updated","product",id,JSON.stringify(b));return json({ok:true})}catch{return json({error:"Product update failed."},400)}
   }
