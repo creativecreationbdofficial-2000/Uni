@@ -29,7 +29,7 @@ async function tables(db){
 async function log(db,action,type,id="",details=""){await db.prepare("INSERT INTO admin_activity(actor,action,entity_type,entity_id,details,created_at) VALUES('admin',?1,?2,?3,?4,?5)").bind(action,type,String(id),String(details).slice(0,500),now()).run()}
 export async function handleStoreAdmin(request,env,validSession){
  const u=new URL(request.url),p=u.pathname,m=request.method;
- if(!p.startsWith("/api/admin/store/")&&!p.startsWith("/api/store/products")&&p!=="/api/orders")return null;
+ if(!p.startsWith("/api/admin/store/")&&!p.startsWith("/api/store/products")&&p!=="/api/store/categories"&&p!=="/api/orders")return null;
  if(!env.PROMO_DB)return json({error:"D1 database binding PROMO_DB is missing."},503);
  if(p.startsWith("/api/admin/store/")){
   if(!env.ADMIN_SESSION_SECRET||!await validSession(request,env.ADMIN_SESSION_SECRET))return json({error:"Unauthorized"},401);
@@ -92,6 +92,9 @@ export async function handleStoreAdmin(request,env,validSession){
  }
  if(p==="/api/store/products"&&m==="GET"){
   try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,sku,name,category_id,description,price,compare_at_price,stock,image_url,tag,color,bg,shape,featured,active FROM store_products WHERE active=1 ORDER BY id").all();return json({products:r.results||[]})}catch{return json({error:"Store catalogue unavailable."},503)}
+ }
+ if(p==="/api/store/categories"&&m==="GET"){
+  try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,name,description,image_url,sort_order FROM store_categories WHERE active=1 ORDER BY sort_order,id").all();return json({categories:r.results||[]})}catch{return json({error:"Store categories unavailable."},503)}
  }
  if(p==="/api/orders"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
