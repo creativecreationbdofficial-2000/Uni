@@ -180,7 +180,7 @@
     ];
     const cart = new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]"));
     let activeCategory = Number(new URLSearchParams(location.search).get("category"))||0;
-    const pageStateKey="unibrella-scroll:"+location.pathname+location.search+location.hash;
+    const pageStateKey="unibrella-scroll:"+location.pathname;
     if("scrollRestoration" in history)history.scrollRestoration="manual";
     let scrollSaveTimer=0;
     window.addEventListener("scroll",()=>{clearTimeout(scrollSaveTimer);scrollSaveTimer=setTimeout(()=>sessionStorage.setItem(pageStateKey,String(window.scrollY)),120)},{passive:true});
@@ -253,7 +253,7 @@
     document.getElementById("year").textContent=new Date().getFullYear();
     renderCategories();renderProducts();renderCart();
     fetch("/api/store/categories",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.categories))return;const fallback=categories;categories=d.categories.map(c=>{const old=fallback.find(x=>Number(x.id)===Number(c.id));return {id:Number(c.id),name:c.name,sub:c.description||"Explore collection",tone:old?.tone||"#e9eff4"};});if(activeCategory&&!categories.some(c=>c.id===activeCategory))activeCategory=0;renderCategories();renderProducts()}).catch(()=>{});
-    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.products)){products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic",image_url:x.image_url||""}));renderCategories();renderProducts();renderCart()}const savedY=Number(sessionStorage.getItem(pageStateKey));if(Number.isFinite(savedY)&&savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"instant"}),80)}).catch(()=>{const savedY=Number(sessionStorage.getItem(pageStateKey));if(savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"instant"}),80)});
+    fetch("/api/store/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.products)){products=d.products.map(x=>({id:x.id,name:x.name,cat:x.category_id,price:x.price,tag:x.tag||"UNIBRELLA",desc:x.description||"",color:x.color||"#547568",bg:x.bg||"#e9eff4",shape:x.shape||"classic",image_url:x.image_url||""}));renderCategories();renderProducts();renderCart()}const savedY=Number(sessionStorage.getItem(pageStateKey));if(Number.isFinite(savedY)&&savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"auto"}),80)}).catch(()=>{const savedY=Number(sessionStorage.getItem(pageStateKey));if(savedY>0)setTimeout(()=>window.scrollTo({top:savedY,behavior:"instant"}),80)});
   </script>
 </body>
 </html>
