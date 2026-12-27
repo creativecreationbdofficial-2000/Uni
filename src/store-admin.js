@@ -37,16 +37,18 @@ export async function handleStoreAdmin(request,env,validSession){
   const db=env.PROMO_DB;
   if(p==="/api/admin/store/dashboard"&&m==="GET"){
    const q=async sql=>(await db.prepare(sql).first())||{};
+   const thresholdRow=await db.prepare("SELECT setting_value FROM store_settings WHERE setting_key='inventory.low_stock_threshold'").first();
+   const thresholdValue=Number(thresholdRow?.setting_value??5),lowStockThreshold=Number.isInteger(thresholdValue)&&thresholdValue>=0?thresholdValue:5;
    const [orders,sales,products,low,customers,returns]=await Promise.all([
     q("SELECT COUNT(*) total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
     q("SELECT COALESCE(SUM(total),0) total FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
     q("SELECT COUNT(*) total FROM store_products WHERE active=1"),
-    q("SELECT COUNT(*) total FROM store_products WHERE active=1 AND stock<=5"),
+    db.prepare("SELECT COUNT(*) total FROM store_products WHERE active=1 AND stock<=?1").bind(lowStockThreshold).first(),
     q("SELECT COUNT(DISTINCT customer_id) total FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
     q("SELECT COUNT(*) total FROM store_returns WHERE status='requested'")
    ]);
    const promo=await db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) active FROM promo_codes").first().catch(()=>({}));
-   return json({orders:orders.total||0,pendingOrders:orders.pending||0,sales:sales.total||0,products:products.total||0,lowStock:low.total||0,customers:customers.total||0,returnRequests:returns.total||0,promoCodes:promo?.total||0,activePromoCodes:promo?.active||0});
+   return json({orders:orders.total||0,pendingOrders:orders.pending||0,sales:sales.total||0,products:products.total||0,lowStock:low?.total||0,lowStockThreshold,customers:customers.total||0,returnRequests:returns.total||0,promoCodes:promo?.total||0,activePromoCodes:promo?.active||0});
   }
   if(p==="/api/admin/store/products"&&m==="GET"){const r=await db.prepare("SELECT p.*,c.name category FROM store_products p LEFT JOIN store_categories c ON c.id=p.category_id ORDER BY c.sort_order,p.sort_order,p.id").all();return json({products:r.results||[]})}
   if(p==="/api/admin/store/products"&&m==="POST"){
