@@ -29,7 +29,7 @@ async function tables(db){
 async function log(db,action,type,id="",details=""){await db.prepare("INSERT INTO admin_activity(actor,action,entity_type,entity_id,details,created_at) VALUES('admin',?1,?2,?3,?4,?5)").bind(action,type,String(id),String(details).slice(0,500),now()).run()}
 export async function handleStoreAdmin(request,env,validSession){
  const u=new URL(request.url),p=u.pathname,m=request.method;
- if(!p.startsWith("/api/admin/store/")&&!p.startsWith("/api/store/products")&&p!=="/api/store/categories"&&p!=="/api/orders")return null;
+ if(!p.startsWith("/api/admin/store/")&&!p.startsWith("/api/store/products")&&p!=="/api/store/categories"&&p!=="/api/orders"&&p!=="/api/orders/status")return null;
  if(!env.PROMO_DB)return json({error:"D1 database binding PROMO_DB is missing."},503);
  if(p.startsWith("/api/admin/store/")){
   if(!env.ADMIN_SESSION_SECRET||!await validSession(request,env.ADMIN_SESSION_SECRET))return json({error:"Unauthorized"},401);
@@ -109,6 +109,16 @@ export async function handleStoreAdmin(request,env,validSession){
  }
  if(p==="/api/store/categories"&&m==="GET"){
   try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,name,description,image_url,sort_order FROM store_categories WHERE active=1 ORDER BY sort_order,id").all();return json({categories:r.results||[]})}catch{return json({error:"Store categories unavailable."},503)}
+ }
+ if(p==="/api/orders/status"&&m==="POST"){
+  try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
+  const b=await body(request),orderNumber=String(b.order_number||"").trim().toUpperCase(),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim();
+  if(orderNumber){if(phone||customerName)return json({error:"Order ID দিয়ে খুঁজলে শুধু Order ID দিন।"},400);const row=await env.PROMO_DB.prepare("SELECT order_number,status,created_at FROM store_orders WHERE UPPER(order_number)=?1 LIMIT 1").bind(orderNumber).first();if(!row)return json({error:"এই Order ID-তে কোনো অর্ডার পাওয়া যায়নি।"},404);return json({ok:true,orders:[row]})}
+  if(!phone)return json({error:"Phone Number দিন।"},400);
+  let rows;
+  if(customerName)rows=await env.PROMO_DB.prepare("SELECT order_number,status,created_at FROM store_orders WHERE phone=?1 AND LOWER(TRIM(customer_name))=LOWER(?2) ORDER BY created_at DESC LIMIT 20").bind(phone,customerName).all();
+  else rows=await env.PROMO_DB.prepare("SELECT order_number,status,created_at FROM store_orders WHERE phone=?1 ORDER BY created_at DESC LIMIT 20").bind(phone).all();
+  const orders=rows.results||[];if(!orders.length)return json({error:"এই তথ্য দিয়ে কোনো অর্ডার পাওয়া যায়নি। নাম ও ফোন নম্বর ঠিক আছে কি না দেখুন।"},404);return json({ok:true,orders});
  }
  if(p==="/api/orders"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
