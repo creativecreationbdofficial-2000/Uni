@@ -14,7 +14,6 @@ async function readCode(request){const body=await readJson(request);return Strin
 async function customerDiscount(env,code){if(env.PROMO_DB){try{const row=await env.PROMO_DB.prepare("SELECT discount,active FROM promo_codes WHERE code=?1 AND active=1").bind(code).first();return row&&Number(row.active)===1?Number(row.discount):0}catch{}}return CUSTOMER_CODES[code]||0}
 function cookie(value,maxAge){return "ub_admin="+value+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge}
 async function ensureAdminTables(db){
- await db.prepare("CREATE TABLE IF NOT EXISTS site_owner_device (id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL, created_at TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, discount INTEGER NOT NULL CHECK(discount BETWEEN 1 AND 90), active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS promo_redemptions (code TEXT PRIMARY KEY, redeemed_at TEXT NOT NULL)").run();
  for(const [code,discount] of Object.entries(CUSTOMER_CODES))await db.prepare("INSERT OR IGNORE INTO promo_codes(code,discount,active,created_at) VALUES(?1,?2,1,?3)").bind(code,discount,new Date(0).toISOString()).run();
@@ -30,25 +29,11 @@ export default {
    if(env.PROMO_DB){try{const probe=await env.PROMO_DB.prepare("SELECT 1 AS ok").first();checks.promoDbReachable=Number(probe?.ok)===1}catch{checks.promoDbReachable=false}}
    return json(checks);
   }
-  if(url.pathname==="/api/device/status"&&request.method==="GET"){
-   if(!env.PROMO_DB)return json({isOwner:false,enrolled:false});
-   try{
-    await env.PROMO_DB.prepare("CREATE TABLE IF NOT EXISTS site_owner_device (id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL, created_at TEXT NOT NULL)").run();
-    const row=await env.PROMO_DB.prepare("SELECT token_hash FROM site_owner_device WHERE id=1").first();
-    const token=new URL(request.url).searchParams.get("token")||"";
-    if(!row)return json({isOwner:false,enrolled:false});
-    if(!token||token.length<20||token.length>100)return json({isOwner:false,enrolled:true});
-    const digest=await crypto.subtle.digest("SHA-256",encoder.encode(token));
-    const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-    return json({isOwner:hash===row.token_hash,enrolled:true});
-   }catch{return json({isOwner:false,enrolled:false})}
-  }
   if(url.pathname==="/api/admin/login"&&request.method==="POST"){
    if(!env.ADMIN_PASSWORD||!env.ADMIN_SESSION_SECRET)return json({error:"Admin login is not configured. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Worker secrets."},503);
-   const body=await readJson(request);const deviceToken=String(body.deviceToken||"");if(deviceToken.length<20||deviceToken.length>100)return json({error:"Device verification failed. Refresh and try again."},400);const supplied=encoder.encode(String(body.password||""));const expected=encoder.encode(env.ADMIN_PASSWORD);
+   const body=await readJson(request);const supplied=encoder.encode(String(body.password||""));const expected=encoder.encode(env.ADMIN_PASSWORD);
    const a=await crypto.subtle.digest("SHA-256",supplied),b=await crypto.subtle.digest("SHA-256",expected);const aa=new Uint8Array(a),bb=new Uint8Array(b);let diff=aa.length^bb.length;for(let i=0;i<Math.max(aa.length,bb.length);i++)diff|=(aa[i%aa.length]||0)^(bb[i%bb.length]||0);
    if(diff!==0)return json({error:"Incorrect admin password."},401);
-   const deviceDigest=await crypto.subtle.digest("SHA-256",encoder.encode(deviceToken));const deviceHash=Array.from(new Uint8Array(deviceDigest),b=>b.toString(16).padStart(2,"0")).join("");try{if(!env.PROMO_DB)return json({error:"Admin Device registration requires the configured database."},503);await env.PROMO_DB.prepare("CREATE TABLE IF NOT EXISTS site_owner_device (id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL, created_at TEXT NOT NULL)").run();await env.PROMO_DB.prepare("INSERT OR IGNORE INTO site_owner_device(id,token_hash,created_at) VALUES(1,?1,?2)").bind(deviceHash,new Date().toISOString()).run()}catch{return json({error:"Could not register the Admin Device. Check the database connection."},503)}
    const token=await makeSession(env.ADMIN_SESSION_SECRET);return json({ok:true},200,{"set-cookie":cookie(token,28800)});
   }
   if(url.pathname==="/api/admin/logout"&&request.method==="POST")return json({ok:true},200,{"set-cookie":cookie("",0)});
