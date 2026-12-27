@@ -112,6 +112,17 @@ export async function handleStoreAdmin(request,env,validSession){
  if(p==="/api/store/categories"&&m==="GET"){
   try{await tables(env.PROMO_DB);const r=await env.PROMO_DB.prepare("SELECT id,name,description,image_url,sort_order FROM store_categories WHERE active=1 ORDER BY sort_order,id").all();return json({categories:r.results||[]})}catch{return json({error:"Store categories unavailable."},503)}
  }
+ if(p==="/api/orders/history"&&m==="POST"){
+  try{await tables(env.PROMO_DB)}catch{return json({error:"Order history service unavailable."},503)}
+  const b=await body(request),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim();
+  if(!phone||!customerName)return json({error:"আপনার নাম ও অর্ডারে দেওয়া মোবাইল নম্বর দিন।"},400);
+  const found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE phone=?1 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?2)) ORDER BY created_at DESC LIMIT 100").bind(phone,customerName).all();
+  const orders=found.results||[];if(!orders.length)return json({error:"এই নাম ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি। তথ্য মিলিয়ে আবার চেষ্টা করুন।"},404);
+  const ids=orders.map(x=>x.id),marks=ids.map(()=>"?").join(",");
+  const itemRows=await env.PROMO_DB.prepare("SELECT order_id,product_name,sku,quantity,unit_price,line_total FROM store_order_items WHERE order_id IN ("+marks+") ORDER BY id").bind(...ids).all();
+  const grouped={};for(const item of itemRows.results||[]){(grouped[item.order_id]||(grouped[item.order_id]=[])).push(item)}
+  return json({ok:true,customer:{name:orders[0].customer_name,phone:orders[0].phone},orders:orders.map(o=>({...o,items:grouped[o.id]||[]}))});
+ }
  if(p==="/api/orders/status"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
   const b=await body(request),orderNumber=String(b.order_number||"").trim().toUpperCase(),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim();
