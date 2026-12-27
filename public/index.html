@@ -47,7 +47,27 @@
 .dark-mode .feature-card .text-link,.dark-mode .text-link{color:#f2f6f3!important}
 .dark-mode .footer-links a:hover{color:#f0c987!important}
 
-</style>
+
+    .order-status-menu{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--mint);color:var(--ink);padding:11px 12px;text-align:left;font-size:13px;font-weight:800;cursor:pointer}
+    .order-status-backdrop{position:fixed;inset:0;z-index:120;background:rgba(8,18,14,.68);display:none;align-items:center;justify-content:center;padding:18px}
+    .order-status-backdrop.open{display:flex}
+    .order-status-panel{width:min(480px,100%);max-height:90vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 24px 70px #0004}
+    .order-status-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .order-status-head h2{font-size:22px;margin:0;color:var(--ink)}
+    .order-status-close{border:0;border-radius:50%;width:36px;height:36px;background:var(--mint);color:var(--ink);font-size:24px}
+    .order-status-help{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 17px}
+    .order-status-panel label{display:block;font-size:12px;font-weight:800;margin:12px 0 6px}
+    .order-status-panel input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);padding:0 12px;outline:none}
+    .order-status-panel input:focus{border-color:var(--navy)}
+    .order-status-search{width:100%;margin-top:16px;border:0;border-radius:999px;background:var(--navy);color:white;padding:13px;font-weight:800}
+    .order-status-message{font-size:12px;line-height:1.6;margin-top:12px;color:var(--muted)}
+    .order-status-result{margin-top:15px;display:grid;gap:10px}
+    .order-status-item{border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--cream)}
+    .order-status-item strong{display:block;font-size:14px}
+    .order-status-item span{display:inline-block;margin-top:6px;padding:5px 9px;border-radius:999px;background:var(--mint);font-size:11px;font-weight:800}
+    .order-status-item small{display:block;color:var(--muted);margin-top:6px;font-size:10px}
+
+  </style>
 </head>
 <body>
   <div class="topline">A LITTLE SHADE, A LOT OF STYLE <span>✦</span> MADE FOR EVERY WEATHER</div>
@@ -64,7 +84,7 @@
         <button class="icon-btn menu-btn" id="mobileShop" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
-    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
+    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><button class="order-status-menu" id="openOrderStatus" type="button">Track Order Status</button><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
   </header>
 
   <main>
@@ -167,6 +187,20 @@
     </section>
   </div>
   <div class="product-lightbox" id="productLightbox" role="dialog" aria-modal="true" aria-label="Enlarged product image"><button type="button" class="product-lightbox-close" id="closeProductLightbox" aria-label="Close enlarged image">×</button><img id="productLightboxImage" alt="Enlarged product"></div>
+  <div class="order-status-backdrop" id="orderStatusBackdrop" aria-hidden="true">
+    <section class="order-status-panel" role="dialog" aria-modal="true" aria-labelledby="orderStatusTitle">
+      <div class="order-status-head"><h2 id="orderStatusTitle">Track Order Status</h2><button class="order-status-close" id="closeOrderStatus" type="button" aria-label="Close">×</button></div>
+      <p class="order-status-help">Order ID অথবা Phone Number দিয়ে খুঁজুন। Customer Name দিয়ে খুঁজতে Name ও Phone Number দুটোই দিন।</p>
+      <form id="orderStatusForm">
+        <label for="trackOrderId">Order ID (optional)</label><input id="trackOrderId" name="order_number" type="text" autocomplete="off" placeholder="যেমন: UB-...">
+        <label for="trackPhone">Phone Number</label><input id="trackPhone" name="phone" type="tel" autocomplete="tel" placeholder="আপনার অর্ডারে দেওয়া ফোন নম্বর">
+        <label for="trackName">Customer Name (optional)</label><input id="trackName" name="customer_name" type="text" autocomplete="name" placeholder="নাম দিয়ে খুঁজলে ফোন নম্বরও দিন">
+        <button class="order-status-search" id="orderStatusSubmit" type="submit">Check Status</button>
+      </form>
+      <div class="order-status-message" id="orderStatusMessage" role="status" aria-live="polite"></div>
+      <div class="order-status-result" id="orderStatusResult"></div>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -306,6 +340,33 @@
     applyTheme(localStorage.getItem("unibrella-theme")==="dark");
     function toggleTheme(){const dark=!document.body.classList.contains("dark-mode");localStorage.setItem("unibrella-theme",dark?"dark":"light");applyTheme(dark);}
     themeToggle.addEventListener("click",toggleTheme);
+    const orderStatusBackdrop=document.getElementById("orderStatusBackdrop");
+    const orderStatusForm=document.getElementById("orderStatusForm");
+    const orderStatusMessage=document.getElementById("orderStatusMessage");
+    const orderStatusResult=document.getElementById("orderStatusResult");
+    function closeOrderStatus(){orderStatusBackdrop.classList.remove("open");orderStatusBackdrop.setAttribute("aria-hidden","true");}
+    document.getElementById("openOrderStatus").addEventListener("click",()=>{mobileMenu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");orderStatusBackdrop.classList.add("open");orderStatusBackdrop.setAttribute("aria-hidden","false");orderStatusMessage.textContent="";orderStatusResult.innerHTML="";});
+    document.getElementById("closeOrderStatus").addEventListener("click",closeOrderStatus);
+    orderStatusBackdrop.addEventListener("click",e=>{if(e.target===orderStatusBackdrop)closeOrderStatus();});
+    orderStatusForm.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const order_number=document.getElementById("trackOrderId").value.trim();
+      const phone=document.getElementById("trackPhone").value.trim();
+      const customer_name=document.getElementById("trackName").value.trim();
+      if(!order_number&&!phone){orderStatusMessage.textContent="Order ID অথবা Phone Number দিন।";return;}
+      if(customer_name&&!phone){orderStatusMessage.textContent="নাম দিয়ে খুঁজতে Phone Number-ও দিতে হবে।";return;}
+      if(order_number&&(customer_name||phone)){orderStatusMessage.textContent="Order ID দিয়ে খুঁজলে অন্য ঘরগুলো খালি রাখুন।";return;}
+      const submit=document.getElementById("orderStatusSubmit");submit.disabled=true;submit.textContent="Checking…";orderStatusMessage.textContent="অর্ডার খোঁজা হচ্ছে…";orderStatusResult.innerHTML="";
+      try{
+        const response=await fetch("/api/orders/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_number,phone,customer_name})});
+        const data=await response.json();
+        if(!response.ok||!data.ok)throw new Error(data.error||"অর্ডার পাওয়া যায়নি।");
+        const labels={pending:"Pending",confirmed:"Confirmed",processing:"Processing",shipped:"Shipping",delivered:"Delivered",cancelled:"Cancelled",returned:"Returned"};
+        orderStatusMessage.textContent="আপনার অর্ডারের বর্তমান অবস্থা:";
+        orderStatusResult.innerHTML=(data.orders||[]).map(o=>{const date=o.created_at?new Date(o.created_at).toLocaleString():"";const status=labels[o.status]||o.status;return '<div class="order-status-item"><strong>'+String(o.order_number).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</strong><span>'+status+'</span><small>'+date+'</small></div>';}).join("");
+      }catch(err){orderStatusMessage.textContent=err.message||"অর্ডারের তথ্য পাওয়া যায়নি।";}
+      finally{submit.disabled=false;submit.textContent="Check Status";}
+    });
     document.getElementById("openCart").addEventListener("click",openCart);
     document.getElementById("closeCart").addEventListener("click",closeCart);
     document.getElementById("drawerBackdrop").addEventListener("click",e=>{if(e.target.id==="drawerBackdrop")closeCart()});
