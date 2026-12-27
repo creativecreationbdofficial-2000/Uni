@@ -67,6 +67,7 @@
     .order-status-item strong{display:block;font-size:14px}
     .order-status-item span{display:inline-block;margin-top:6px;padding:5px 9px;border-radius:999px;background:var(--mint);font-size:11px;font-weight:800}
     .order-status-item small{display:block;color:var(--muted);margin-top:6px;font-size:10px}
+    .order-history-lines{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.order-history-line,.order-history-total span,.order-history-total strong{display:flex;justify-content:space-between;gap:12px;font-size:12px}.order-history-line strong{font-size:12px}.order-history-total{display:grid;gap:6px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}.order-history-total strong{font-size:14px;color:var(--ink)}
 
   </style>
 </head>
@@ -85,7 +86,7 @@
         <button class="icon-btn menu-btn" id="mobileShop" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
-    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><button class="order-status-menu" id="openOrderStatus" type="button">Track Order Status</button><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
+    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><button class="order-status-menu" id="openOrderStatus" type="button">Track Order Status</button><button class="order-status-menu" id="openOrderHistory" type="button">My Order History</button><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
   </header>
 
   <main>
@@ -188,6 +189,19 @@
     </section>
   </div>
   <div class="product-lightbox" id="productLightbox" role="dialog" aria-modal="true" aria-label="Enlarged product image"><button type="button" class="product-lightbox-close" id="closeProductLightbox" aria-label="Close enlarged image">×</button><img id="productLightboxImage" alt="Enlarged product"></div>
+  <div class="order-status-backdrop" id="orderHistoryBackdrop" aria-hidden="true">
+    <section class="order-status-panel" role="dialog" aria-modal="true" aria-labelledby="orderHistoryTitle">
+      <div class="order-status-head"><h2 id="orderHistoryTitle">My Order History</h2><button class="order-status-close" id="closeOrderHistory" type="button" aria-label="Close">×</button></div>
+      <p class="order-status-help">আপনার আগের অর্ডার ও পণ্যের বিস্তারিত দেখতে অর্ডারে দেওয়া নাম এবং মোবাইল নম্বর লিখুন।</p>
+      <form id="orderHistoryForm">
+        <label for="historyName">Customer Name</label><input id="historyName" name="customer_name" type="text" autocomplete="name" placeholder="অর্ডারে দেওয়া নাম" required>
+        <label for="historyPhone">Phone Number</label><input id="historyPhone" name="phone" type="tel" autocomplete="tel" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
+        <button class="order-status-search" id="orderHistorySubmit" type="submit">View My Orders</button>
+      </form>
+      <div class="order-status-message" id="orderHistoryMessage" role="status" aria-live="polite"></div>
+      <div class="order-status-result" id="orderHistoryResult"></div>
+    </section>
+  </div>
   <div class="order-status-backdrop" id="orderStatusBackdrop" aria-hidden="true">
     <section class="order-status-panel" role="dialog" aria-modal="true" aria-labelledby="orderStatusTitle">
       <div class="order-status-head"><h2 id="orderStatusTitle">Track Order Status</h2><button class="order-status-close" id="closeOrderStatus" type="button" aria-label="Close">×</button></div>
@@ -343,6 +357,17 @@
     applyTheme(localStorage.getItem("unibrella-theme")==="dark");
     function toggleTheme(){const dark=!document.body.classList.contains("dark-mode");localStorage.setItem("unibrella-theme",dark?"dark":"light");applyTheme(dark);}
     themeToggle.addEventListener("click",toggleTheme);
+    const orderHistoryBackdrop=document.getElementById("orderHistoryBackdrop");
+    const orderHistoryForm=document.getElementById("orderHistoryForm");
+    const orderHistoryMessage=document.getElementById("orderHistoryMessage");
+    const orderHistoryResult=document.getElementById("orderHistoryResult");
+    const historyEscape=value=>String(value??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
+    const historyMoney=value=>"৳"+Number(value||0).toLocaleString("en-BD");
+    function closeOrderHistory(){orderHistoryBackdrop.classList.remove("open");orderHistoryBackdrop.setAttribute("aria-hidden","true");}
+    document.getElementById("openOrderHistory").addEventListener("click",()=>{mobileMenu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");orderHistoryBackdrop.classList.add("open");orderHistoryBackdrop.setAttribute("aria-hidden","false");orderHistoryMessage.textContent="";orderHistoryResult.innerHTML="";});
+    document.getElementById("closeOrderHistory").addEventListener("click",closeOrderHistory);
+    orderHistoryBackdrop.addEventListener("click",e=>{if(e.target===orderHistoryBackdrop)closeOrderHistory();});
+    orderHistoryForm.addEventListener("submit",async e=>{e.preventDefault();const customer_name=document.getElementById("historyName").value.trim(),phone=document.getElementById("historyPhone").value.trim();if(!customer_name||!phone){orderHistoryMessage.textContent="আপনার নাম ও মোবাইল নম্বর দিন।";return;}const submit=document.getElementById("orderHistorySubmit");submit.disabled=true;submit.textContent="Loading…";orderHistoryMessage.textContent="আপনার অর্ডার হিস্ট্রি খোঁজা হচ্ছে…";orderHistoryResult.innerHTML="";try{const response=await fetch("/api/orders/history",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer_name,phone})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"অর্ডার হিস্ট্রি পাওয়া যায়নি।");const labels={pending:"Pending",confirmed:"Confirmed",processing:"Processing",shipped:"Shipping",delivered:"Delivered",cancelled:"Cancelled",returned:"Returned"};orderHistoryMessage.textContent=historyEscape(data.customer?.name)+" — মোট "+(data.orders||[]).length+"টি অর্ডার পাওয়া গেছে।";orderHistoryResult.innerHTML=(data.orders||[]).map(o=>{const items=(o.items||[]).map(it=>'<div class="order-history-line"><span>'+historyEscape(it.product_name)+' × '+Number(it.quantity||0)+'</span><strong>'+historyMoney(it.line_total)+'</strong></div>').join("")||'<small>পণ্যের বিস্তারিত পাওয়া যায়নি।</small>';return '<div class="order-status-item"><strong>'+historyEscape(o.order_number)+'</strong><span>'+historyEscape(labels[o.status]||o.status)+'</span><small>'+historyEscape(o.created_at?new Date(o.created_at).toLocaleString():"")+' · Payment: '+historyEscape(o.payment_status||"—")+'</small><div class="order-history-lines">'+items+'</div><div class="order-history-total"><span>Subtotal: '+historyMoney(o.subtotal)+'</span><span>Discount: −'+historyMoney(o.discount)+'</span><span>Delivery: '+historyMoney(o.delivery_charge)+'</span><strong>Total: '+historyMoney(o.total)+'</strong></div></div>';}).join("");}catch(err){orderHistoryMessage.textContent=err.message||"অর্ডার হিস্ট্রি পাওয়া যায়নি।";}finally{submit.disabled=false;submit.textContent="View My Orders";}});
     const orderStatusBackdrop=document.getElementById("orderStatusBackdrop");
     const orderStatusForm=document.getElementById("orderStatusForm");
     const orderStatusMessage=document.getElementById("orderStatusMessage");
