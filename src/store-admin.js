@@ -114,9 +114,12 @@ export async function handleStoreAdmin(request,env,validSession){
  }
  if(p==="/api/orders/history"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order history service unavailable."},503)}
-  const b=await body(request),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim();
-  if(!phone||!customerName)return json({error:"আপনার নাম ও অর্ডারে দেওয়া মোবাইল নম্বর দিন।"},400);
-  const found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE phone=?1 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?2)) ORDER BY created_at DESC LIMIT 100").bind(phone,customerName).all();
+  const b=await body(request),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim(),phoneDigits=phone.replace(/\\D/g,"");
+  if(!phone&&!customerName)return json({error:"নাম অথবা মোবাইল নম্বর—যেকোনো একটি দিন।"},400);
+  let found;
+  if(phone&&customerName)found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE phone=?1 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?2)) ORDER BY created_at DESC LIMIT 100").bind(phone,customerName).all();
+  else if(customerName)found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE LOWER(TRIM(customer_name))=LOWER(TRIM(?1)) ORDER BY created_at DESC LIMIT 100").bind(customerName).all();
+  else found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'+',''),'(',''),')','')=?1 ORDER BY created_at DESC LIMIT 100").bind(phoneDigits).all();
   const orders=found.results||[];if(!orders.length)return json({error:"এই নাম ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি। তথ্য মিলিয়ে আবার চেষ্টা করুন।"},404);
   const ids=orders.map(x=>x.id),marks=ids.map(()=>"?").join(",");
   const itemRows=await env.PROMO_DB.prepare("SELECT order_id,product_name,sku,quantity,unit_price,line_total FROM store_order_items WHERE order_id IN ("+marks+") ORDER BY id").bind(...ids).all();
