@@ -361,7 +361,7 @@
     const orderHistoryForm=document.getElementById("orderHistoryForm");
     const orderHistoryMessage=document.getElementById("orderHistoryMessage");
     const orderHistoryResult=document.getElementById("orderHistoryResult");
-    const historyEscape=value=>String(value??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
+    const historyEscape=value=>String(value??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const historyMoney=value=>"৳"+Number(value||0).toLocaleString("en-BD");
     function closeOrderHistory(){orderHistoryBackdrop.classList.remove("open");orderHistoryBackdrop.setAttribute("aria-hidden","true");}
     document.getElementById("openOrderHistory").addEventListener("click",()=>{mobileMenu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");orderHistoryBackdrop.classList.add("open");orderHistoryBackdrop.setAttribute("aria-hidden","false");orderHistoryMessage.textContent="";orderHistoryResult.innerHTML="";});
