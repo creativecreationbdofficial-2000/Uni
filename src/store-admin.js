@@ -121,7 +121,7 @@ export async function handleStoreAdmin(request,env,validSession){
  }
  if(p==="/api/orders/history"&&m==="POST"){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order history service unavailable."},503)}
-  const b=await body(request),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim(),phoneDigits=phone.replace(/\\D/g,"");
+  const b=await body(request),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim(),phoneDigits=phone.replace(/\D/g,"");
   if(!phone&&!customerName)return json({error:"নাম অথবা মোবাইল নম্বর—যেকোনো একটি দিন।"},400);
   let found;
   if(phone&&customerName)found=await env.PROMO_DB.prepare("SELECT id,order_number,customer_name,phone,subtotal,discount,delivery_charge,total,promo_code,status,payment_status,created_at FROM store_orders WHERE phone=?1 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?2)) ORDER BY created_at DESC LIMIT 100").bind(phone,customerName).all();
