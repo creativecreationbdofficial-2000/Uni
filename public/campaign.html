@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#35594d">
+  <title>Campaign Details | UniBrella</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f7f8f5;color:#26342e;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+    .top{background:#35594d;color:#fff;padding:15px 20px}
+    .top-inner{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    .brand{font-size:20px;font-weight:800;letter-spacing:-.5px}
+    .back{color:#fff;text-decoration:none;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px}
+    main{width:min(900px,calc(100% - 32px));margin:48px auto}
+    .card{background:#fff;border:1px solid #e5e9e3;border-radius:22px;padding:clamp(24px,5vw,48px);box-shadow:0 14px 38px rgba(33,57,45,.08)}
+    .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:#688574;text-transform:uppercase}
+    h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:13px 0 18px;color:#263d32}
+    .message{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:#4d5c54}
+    .dates{margin-top:28px;padding-top:18px;border-top:1px solid #edf0eb;color:#738078;font-size:12px;line-height:1.8}
+    .state{color:#35594d;font-weight:800}
+    .notice{text-align:center;padding:50px 15px;color:#66746b}
+    @media(max-width:600px){main{margin:25px auto}.top-inner{align-items:flex-start}.brand{font-size:18px}.back{font-size:12px;padding:8px 11px}.message{font-size:14px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-inner"><div class="brand">UniBrella</div><a class="back" href="index.html">← দোকানে ফিরে যান</a></div></header>
+  <main>
+    <article class="card" id="campaignCard" hidden>
+      <div class="eyebrow">UniBrella Campaign</div>
+      <h1 id="campaignTitle"></h1>
+      <div class="message" id="campaignMessage"></div>
+      <div class="dates" id="campaignDates"></div>
+    </article>
+    <div class="notice" id="campaignNotice">ক্যাম্পেইনের তথ্য লোড হচ্ছে...</div>
+  </main>
+  <script>
+    const params=new URLSearchParams(location.search);
+    const requestedId=params.get("id");
+    const formatDate=value=>{if(!value)return "নির্ধারিত নয়";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"})};
+    fetch("/api/store/campaigns",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+      const c=data?.campaign;
+      if(!c||!requestedId||String(c.id)!==String(requestedId)){
+        document.getElementById("campaignNotice").textContent="এই ক্যাম্পেইনটি বর্তমানে চালু নেই অথবা আর উপলভ্য নয়।";
+        return;
+      }
+      document.getElementById("campaignTitle").textContent=c.title||"UniBrella Campaign";
+      document.getElementById("campaignMessage").textContent=c.message||"এই ক্যাম্পেইনের জন্য অতিরিক্ত কোনো বিবরণ দেওয়া হয়নি।";
+      document.getElementById("campaignDates").innerHTML='<span class="state">ক্যাম্পেইন চলছে</span><br>শুরু: '+formatDate(c.starts_at)+'<br>শেষ: '+formatDate(c.ends_at);
+      document.getElementById("campaignCard").hidden=false;
+      document.getElementById("campaignNotice").hidden=true;
+    }).catch(()=>{document.getElementById("campaignNotice").textContent="ক্যাম্পেইনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।"});
+  </script>
+</body>
+</html>
