@@ -38,11 +38,11 @@ export async function handleStoreAdmin(request,env,validSession){
   if(p==="/api/admin/store/dashboard"&&m==="GET"){
    const q=async sql=>(await db.prepare(sql).first())||{};
    const [orders,sales,products,low,customers,returns]=await Promise.all([
-    q("SELECT COUNT(*) total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending FROM store_orders"),
-    q("SELECT COALESCE(SUM(total),0) total FROM store_orders WHERE status!='cancelled'"),
+    q("SELECT COUNT(*) total,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
+    q("SELECT COALESCE(SUM(total),0) total FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
     q("SELECT COUNT(*) total FROM store_products WHERE active=1"),
     q("SELECT COUNT(*) total FROM store_products WHERE active=1 AND stock<=5"),
-    q("SELECT COUNT(*) total FROM store_customers"),
+    q("SELECT COUNT(DISTINCT customer_id) total FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered')"),
     q("SELECT COUNT(*) total FROM store_returns WHERE status='requested'")
    ]);
    const promo=await db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) active FROM promo_codes").first().catch(()=>({}));
@@ -92,7 +92,7 @@ export async function handleStoreAdmin(request,env,validSession){
   if(p==="/api/admin/store/orders"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_orders ORDER BY created_at DESC LIMIT 500").all();return json({orders:r.results||[]})}
   const order=p.match(/^\/api\/admin\/store\/orders\/(\d+)$/);
   if(order&&m==="PATCH"){const b=await body(request),status=String(b.status||"");if(!["pending","confirmed","processing","shipped","delivered","cancelled","returned"].includes(status))return json({error:"Invalid order status."},400);await db.prepare("UPDATE store_orders SET status=?1,updated_at=?2 WHERE id=?3").bind(status,now(),Number(order[1])).run();await log(db,"status_changed","order",order[1],status);return json({ok:true})}
-  if(p==="/api/admin/store/customers"&&m==="GET"){const r=await db.prepare("SELECT c.*,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value FROM store_customers c LEFT JOIN store_orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY c.created_at DESC LIMIT 500").all();return json({customers:r.results||[]})}
+  if(p==="/api/admin/store/customers"&&m==="GET"){const r=await db.prepare("SELECT c.*,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value FROM store_customers c JOIN store_orders o ON o.customer_id=c.id AND o.status IN ('confirmed','processing','shipped','delivered') GROUP BY c.id ORDER BY MAX(o.created_at) DESC LIMIT 500").all();return json({customers:r.results||[]})}
   if(p==="/api/admin/store/stock"&&m==="GET"){const r=await db.prepare("SELECT s.*,p.name product,p.sku FROM store_stock_movements s JOIN store_products p ON p.id=s.product_id ORDER BY s.created_at DESC LIMIT 300").all();return json({movements:r.results||[]})}
   if(p==="/api/admin/store/stock"&&m==="POST"){const b=await body(request),id=Number(b.product_id),change=Number(b.quantity_change);if(!id||!Number.isInteger(change)||!change)return json({error:"Product and stock adjustment are required."},400);const r=await db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3 AND stock+?1>=0").bind(change,now(),id).run();if(r.meta?.changes!==1)return json({error:"Stock adjustment failed or would make stock negative."},400);await db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,?3,?4,?5)").bind(id,change,String(b.reason||"manual adjustment"),String(b.note||""),now()).run();await log(db,"stock_adjusted","product",id,String(change));return json({ok:true})}
   if(p==="/api/admin/store/returns"&&m==="GET"){const r=await db.prepare("SELECT r.*,o.order_number,o.customer_name FROM store_returns r JOIN store_orders o ON o.id=r.order_id ORDER BY r.created_at DESC").all();return json({returns:r.results||[]})}
