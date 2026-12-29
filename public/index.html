@@ -242,7 +242,7 @@
       {id:7,name:"Metro Auto Open",cat:1,price:1250,tag:"AUTO OPEN",desc:"A smart choice for busy commutes.",color:"#263f58",bg:"#e9eff4",shape:"auto"},
       {id:8,name:"Weekend Fold",cat:2,price:780,tag:"TRAVEL PICK",desc:"Easy-to-carry everyday style.",color:"#b76d71",bg:"#f8ebd4",shape:"compact"}
     ];
-    const cart = new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]"));
+    const cart = new Map(JSON.parse(localStorage.getItem("unibrella-cart")||"[]").map(([id,qty])=>[String(id),Number(qty)||0]));
     let activeCategory = Number(new URLSearchParams(location.search).get("category"))||0;
     const pageStateKey="unibrella-scroll:"+location.pathname;
     if("scrollRestoration" in history)history.scrollRestoration="manual";
@@ -276,7 +276,7 @@
     }
     let activeDetailProduct=null,detailQuantity=1;
     function openProductDetails(id){
-      const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;
+      const p=products.find(x=>String(x.id)===String(id));if(!p)return;
       activeDetailProduct=p;detailQuantity=1;
       document.getElementById("productModalCategory").textContent=categoryName(p.cat);
       document.getElementById("productModalName").textContent=p.name||"Product";
@@ -295,7 +295,7 @@
     function closeProductDetails(){document.getElementById("productModal").classList.remove("open");document.getElementById("productModal").setAttribute("aria-hidden","true");activeDetailProduct=null;}
     function addDetailProduct(goOrder=false){
       if(!activeDetailProduct)return;
-      const id=Number(activeDetailProduct.id);cart.set(id,(cart.get(id)||0)+detailQuantity);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();
+      const id=String(activeDetailProduct.id);cart.set(id,(cart.get(id)||0)+detailQuantity);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();
       if(goOrder){location.href="checkout.html?item="+encodeURIComponent(id);return;}
       closeProductDetails();toast(detailQuantity+" item(s) added to your order list");
     }
@@ -324,7 +324,7 @@
     document.getElementById("productModalAdd").addEventListener("click",()=>addDetailProduct(false));
     document.getElementById("productModalOrder").addEventListener("click",()=>addDetailProduct(true));
     function renderCart(){
-      const entries = [...cart.entries()].map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product);
+      const entries = [...cart.entries()].map(([id,qty])=>({product:products.find(p=>String(p.id)===String(id)),qty})).filter(x=>x.product);
       const count = entries.reduce((s,x)=>s+x.qty,0), total = entries.reduce((s,x)=>s+x.product.price*x.qty,0);
       document.getElementById("cartCount").textContent=count;
       document.getElementById("drawerTotalCount").textContent="("+count+")";
@@ -341,9 +341,9 @@
       const order=e.target.closest("#goToOrder");if(order){if(!cart.size){toast("Your order list is empty");return}location.href="checkout.html";return}
       const cat=e.target.closest("[data-cat]");if(cat){setCategory(cat.dataset.cat);return}
       const filter=e.target.closest("[data-filter]");if(filter){activeCategory=Number(filter.dataset.filter);renderCategories();renderProducts();saveStoreViewState();return}
-      const add=e.target.closest("[data-add]");if(add){const id=Number(add.dataset.add);cart.set(id,(cart.get(id)||0)+1);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();toast("Added to your order list");return}
-      const qty=e.target.closest("[data-qty]");if(qty){const id=Number(qty.dataset.qty),next=(cart.get(id)||0)+Number(qty.dataset.delta);if(next<=0)cart.delete(id);else cart.set(id,next);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
-      const remove=e.target.closest("[data-remove]");if(remove){cart.delete(Number(remove.dataset.remove));localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
+      const add=e.target.closest("[data-add]");if(add){const id=String(add.dataset.add);cart.set(id,(cart.get(id)||0)+1);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();toast("Added to your order list");return}
+      const qty=e.target.closest("[data-qty]");if(qty){const id=String(qty.dataset.qty),next=(cart.get(id)||0)+Number(qty.dataset.delta);if(next<=0)cart.delete(id);else cart.set(id,next);localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
+      const remove=e.target.closest("[data-remove]");if(remove){cart.delete(String(remove.dataset.remove));localStorage.setItem("unibrella-cart",JSON.stringify([...cart.entries()]));renderCart();return}
     });
     document.getElementById("searchInput").value=new URLSearchParams(location.search).get("q")||"";
     document.getElementById("sortSelect").value=new URLSearchParams(location.search).get("sort")||"featured";
