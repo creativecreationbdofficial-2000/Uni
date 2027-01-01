@@ -146,7 +146,18 @@ export async function handleStoreAdmin(request,env,validSession){
    }
    await log(db,"status_changed","order",id,status);return json({ok:true,status});
   }
-  if(p==="/api/admin/store/customers"&&m==="GET"){const r=await db.prepare("SELECT c.*,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value FROM store_customers c JOIN store_orders o ON o.customer_id=c.id AND o.status IN ('confirmed','processing','shipped','delivered') GROUP BY c.id ORDER BY MAX(o.created_at) DESC LIMIT 500").all();return json({customers:r.results||[]})}
+  if(p==="/api/admin/store/customers"&&m==="GET"){
+   const r=await db.prepare("SELECT c.id,c.name,c.phone,c.email,c.district,c.address,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value,MAX(o.created_at) last_order_at FROM store_customers c JOIN store_orders o ON o.customer_id=c.id AND o.status IN ('confirmed','processing','shipped','delivered') GROUP BY c.id ORDER BY MAX(o.created_at) DESC LIMIT 1000").all();
+   const rows=r.results||[],parent=rows.map((_,i)=>i);
+   const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
+   const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[b]=a};
+   const seen=new Map();
+   rows.forEach((x,i)=>{for(const [kind,value] of [["phone",x.phone],["name",x.name],["email",x.email]]){const key=String(value||"").trim().toLocaleLowerCase();if(!key)continue;const token=kind+":"+key;if(seen.has(token))join(i,seen.get(token));else seen.set(token,i)}});
+   const groups=new Map();
+   rows.forEach((x,i)=>{const k=root(i),g=groups.get(k);if(g){g.order_count+=Number(x.order_count||0);g.lifetime_value+=Number(x.lifetime_value||0);if(String(x.last_order_at||"")>String(g.last_order_at||"")){g.last_order_at=x.last_order_at;g.name=x.name||g.name;g.phone=x.phone||g.phone;g.email=x.email||g.email}}else groups.set(k,{...x,order_count:Number(x.order_count||0),lifetime_value:Number(x.lifetime_value||0)})});
+   const customers=[...groups.values()].sort((a,b)=>b.order_count-a.order_count||String(b.last_order_at||"").localeCompare(String(a.last_order_at||"")));
+   return json({customers});
+  }
   if(p==="/api/admin/store/stock"&&m==="GET"){const r=await db.prepare("SELECT s.*,p.name product,p.sku FROM store_stock_movements s JOIN store_products p ON p.id=s.product_id ORDER BY s.created_at DESC LIMIT 300").all();return json({movements:r.results||[]})}
   if(p==="/api/admin/store/stock"&&m==="POST"){const b=await body(request),productKey=String(b.product_id||"").trim(),change=Number(b.quantity_change);if(!productKey||!Number.isInteger(change)||!change)return json({error:"Product ID and stock adjustment are required."},400);const product=await db.prepare("SELECT id FROM store_products WHERE CAST(id AS TEXT)=?1 OR UPPER(sku)=UPPER(?1) LIMIT 1").bind(productKey).first();if(!product)return json({error:"Product ID/SKU not found. Please check and try again."},404);const id=Number(product.id);const r=await db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3 AND stock+?1>=0").bind(change,now(),id).run();if(r.meta?.changes!==1)return json({error:"Stock adjustment failed or would make stock negative."},400);await db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,?3,?4,?5)").bind(id,change,String(b.reason||"").trim(),String(b.note||""),now()).run();await log(db,"stock_adjusted","product",id,String(change));return json({ok:true})}
   if(p==="/api/admin/store/returns"&&m==="GET"){const r=await db.prepare("SELECT r.*,o.order_number,o.customer_name FROM store_returns r JOIN store_orders o ON o.id=r.order_id ORDER BY r.created_at DESC").all();return json({returns:r.results||[]})}
