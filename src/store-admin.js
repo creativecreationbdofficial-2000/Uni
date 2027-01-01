@@ -147,7 +147,7 @@ export async function handleStoreAdmin(request,env,validSession){
    await log(db,"status_changed","order",id,status);return json({ok:true,status});
   }
   if(p==="/api/admin/store/customers"&&m==="GET"){
-   const r=await db.prepare("SELECT c.id,c.name,c.phone,c.email,c.district,c.address,COUNT(o.id) order_count,COALESCE(SUM(o.total),0) lifetime_value,MAX(o.created_at) last_order_at FROM store_customers c JOIN store_orders o ON o.customer_id=c.id AND o.status IN ('confirmed','processing','shipped','delivered') GROUP BY c.id ORDER BY MAX(o.created_at) DESC LIMIT 1000").all();
+   const r=await db.prepare("SELECT c.id,c.name,c.phone,c.email,c.district,c.address,COUNT(o.id) order_count,COALESCE(SUM(CASE WHEN o.status IN ('confirmed','processing','shipped','delivered') THEN o.total ELSE 0 END),0) lifetime_value,MAX(o.created_at) last_order_at FROM store_customers c JOIN store_orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY MAX(o.created_at) DESC LIMIT 1000").all();
    const rows=r.results||[],parent=rows.map((_,i)=>i);
    const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
    const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[b]=a};
