@@ -440,6 +440,15 @@
       }catch(err){orderStatusMessage.textContent=err.message||"অর্ডারের তথ্য পাওয়া যায়নি।";}
       finally{submit.disabled=false;submit.textContent="Check Status";}
     });
+    const trackOrderFromCheckout=new URLSearchParams(location.search).get("trackOrder");
+    if(trackOrderFromCheckout){
+      document.getElementById("trackOrderId").value=trackOrderFromCheckout;
+      orderStatusBackdrop.classList.add("open");
+      orderStatusBackdrop.setAttribute("aria-hidden","false");
+      orderStatusMessage.textContent="আপনার অর্ডারের সর্বশেষ স্ট্যাটাস দেখানো হচ্ছে…";
+      setTimeout(()=>orderStatusForm.requestSubmit(),120);
+      history.replaceState(null,"",location.pathname+location.hash);
+    }
     document.getElementById("openCart").addEventListener("click",openCart);
     document.getElementById("closeCart").addEventListener("click",closeCart);
     document.getElementById("drawerBackdrop").addEventListener("click",e=>{if(e.target.id==="drawerBackdrop")closeCart()});
