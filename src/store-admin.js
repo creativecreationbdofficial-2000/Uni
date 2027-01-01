@@ -99,6 +99,8 @@ export async function handleStoreAdmin(request,env,validSession){
    if(!["pending","confirmed","processing","shipped","delivered","cancelled","returned"].includes(status))return json({error:"Invalid order status."},400);
    const current=await db.prepare("SELECT id,status,stock_committed FROM store_orders WHERE id=?1").bind(id).first();if(!current)return json({error:"Order not found."},404);
    if(current.status===status)return json({ok:true,status});
+   const allowedTransitions={pending:["confirmed","cancelled"],confirmed:["processing","shipped","delivered","cancelled"],processing:["shipped","delivered"],shipped:["delivered"],delivered:["returned"],cancelled:[],returned:[]};
+   if(!(allowedTransitions[current.status]||[]).includes(status))return json({error:"Confirm the Pending order first. This status change is not allowed."},409);
    if(status==="confirmed"&&current.status==="pending"){
     const items=await db.prepare("SELECT product_id,quantity,product_name FROM store_order_items WHERE order_id=?1").bind(id).all();
     if(!Number(current.stock_committed)){
