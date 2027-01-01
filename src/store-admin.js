@@ -94,6 +94,32 @@ export async function handleStoreAdmin(request,env,validSession){
    try{const r=await db.prepare("UPDATE store_categories SET name=?1,slug=?2,updated_at=?3 WHERE id=?4").bind(name,slug,now(),id).run();if(!r.meta?.changes)return json({error:"Category not found."},404);await log(db,"renamed","category",id,name);return json({ok:true})}catch{return json({error:"Category name already exists or could not be saved."},409)}
   }
   if(category&&m==="DELETE"){const id=Number(category[1]);const cat=await db.prepare("SELECT id,name FROM store_categories WHERE id=?1 AND active=1").bind(id).first();if(!cat)return json({error:"Category not found or already removed."},404);const count=await db.prepare("SELECT COUNT(*) AS n FROM store_products WHERE category_id=?1 AND active=1").bind(id).first();const removedProducts=Number(count?.n||0);try{await db.batch([db.prepare("UPDATE store_products SET active=0,updated_at=?1 WHERE category_id=?2 AND active=1").bind(now(),id),db.prepare("UPDATE store_categories SET active=0,updated_at=?1 WHERE id=?2 AND active=1").bind(now(),id)]);await log(db,"removed","category",id,"Category and "+removedProducts+" active products removed");return json({ok:true,removed_products:removedProducts,category:cat.name})}catch{return json({error:"Category and its products could not be removed. Please try again."},500)}}
+  if(p==="/api/admin/store/orders/bulk-delete"&&m==="POST"){
+   const b=await body(request),raw=Array.isArray(b.ids)?b.ids:[],ids=[...new Set(raw.map(Number).filter(id=>Number.isSafeInteger(id)&&id>0))];
+   if(!ids.length)return json({error:"Select at least one order to delete."},400);
+   if(ids.length>50)return json({error:"You can delete up to 50 orders at a time."},400);
+   let deleted=0;
+   try{
+    for(const id of ids){
+     const order=await db.prepare("SELECT id,customer_id,order_number,stock_committed FROM store_orders WHERE id=?1").bind(id).first();
+     if(!order)continue;
+     const items=await db.prepare("SELECT product_id,quantity FROM store_order_items WHERE order_id=?1").bind(id).all();
+     const statements=[];
+     if(Number(order.stock_committed)===1)for(const item of items.results||[])if(item.product_id&&Number(item.quantity)>0){
+      statements.push(db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3").bind(Number(item.quantity),now(),item.product_id));
+      statements.push(db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,'order_deleted',?3,?4)").bind(item.product_id,Number(item.quantity),"Deleted order "+order.order_number,now()));
+     }
+     statements.push(db.prepare("DELETE FROM store_returns WHERE order_id=?1").bind(id));
+     statements.push(db.prepare("DELETE FROM store_order_items WHERE order_id=?1").bind(id));
+     statements.push(db.prepare("DELETE FROM store_orders WHERE id=?1").bind(id));
+     if(order.customer_id)statements.push(db.prepare("DELETE FROM store_customers WHERE id=?1 AND NOT EXISTS (SELECT 1 FROM store_orders WHERE customer_id=?1)").bind(order.customer_id));
+     await db.batch(statements);
+     await log(db,"deleted","order",id,"Order "+order.order_number+" permanently deleted by admin");
+     deleted++;
+    }
+    return json({ok:true,deleted,requested:ids.length});
+   }catch{return json({error:"Some orders could not be deleted. Refresh the Orders list and check which remain.",deleted,requested:ids.length},500)}
+  }
   if(p==="/api/admin/store/orders"&&m==="GET"){const r=await db.prepare("SELECT * FROM store_orders ORDER BY created_at DESC LIMIT 500").all();const orders=r.results||[];if(!orders.length)return json({orders:[]});const ids=orders.map(o=>o.id),marks=ids.map(()=>"?" ).join(",");const ir=await db.prepare("SELECT order_id,product_id,product_name,sku,quantity,unit_price,line_total FROM store_order_items WHERE order_id IN ("+marks+") ORDER BY id").bind(...ids).all();const grouped={};for(const item of ir.results||[])(grouped[item.order_id]||(grouped[item.order_id]=[])).push(item);return json({orders:orders.map(o=>({...o,items:grouped[o.id]||[]}))})}
   const order=p.match(/^\/api\/admin\/store\/orders\/(\d+)$/);
   if(order&&m==="PATCH"){
