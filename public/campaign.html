@@ -17,6 +17,7 @@
     .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:#688574;text-transform:uppercase}
     h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:13px 0 18px;color:#263d32}
     .message{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:#4d5c54}
+    .details{margin-top:26px;padding-top:22px;border-top:1px solid #edf0eb}.details h2{font-size:18px;color:#263d32;margin:0 0 10px}.details .message{font-size:15px}
     .dates{margin-top:28px;padding-top:18px;border-top:1px solid #edf0eb;color:#738078;font-size:12px;line-height:1.8}
     .state{color:#35594d;font-weight:800}
     .notice{text-align:center;padding:50px 15px;color:#66746b}
@@ -30,6 +31,7 @@
       <div class="eyebrow">UniBrella Campaign</div>
       <h1 id="campaignTitle"></h1>
       <div class="message" id="campaignMessage"></div>
+      <section class="details" id="campaignDetailsSection" hidden><h2>ক্যাম্পেইনের বিস্তারিত</h2><div class="message" id="campaignDetails"></div></section>
       <div class="dates" id="campaignDates"></div>
     </article>
     <div class="notice" id="campaignNotice">ক্যাম্পেইনের তথ্য লোড হচ্ছে...</div>
@@ -46,6 +48,7 @@
       }
       document.getElementById("campaignTitle").textContent=c.title||"UniBrella Campaign";
       document.getElementById("campaignMessage").textContent=c.message||"এই ক্যাম্পেইনের জন্য অতিরিক্ত কোনো বিবরণ দেওয়া হয়নি।";
+      if(c.details_message){document.getElementById("campaignDetails").textContent=c.details_message;document.getElementById("campaignDetailsSection").hidden=false;}
       document.getElementById("campaignDates").innerHTML='<span class="state">ক্যাম্পেইন চলছে</span><br>শুরু: '+formatDate(c.starts_at)+'<br>শেষ: '+formatDate(c.ends_at);
       document.getElementById("campaignCard").hidden=false;
       document.getElementById("campaignNotice").hidden=true;
