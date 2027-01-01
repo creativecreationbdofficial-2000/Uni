@@ -159,13 +159,11 @@ export async function handleStoreAdmin(request,env,validSession){
   try{await tables(env.PROMO_DB)}catch{return json({error:"Order service unavailable."},503)}
   const b=await body(request),id=Number(b.order_id),phone=String(b.phone||"").trim(),customerName=String(b.customer_name||"").trim();
   if(!Number.isInteger(id)||id<1||!phone||!customerName)return json({error:"অর্ডারের তথ্য সঠিকভাবে দিন।"},400);
-  const db=env.PROMO_DB,stamp=now(),order=await db.prepare("SELECT id,status FROM store_orders WHERE id=?1 AND phone=?2 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?3))").bind(id,phone,customerName).first();
+  const db=env.PROMO_DB,stamp=now(),order=await db.prepare("SELECT id,status,stock_committed FROM store_orders WHERE id=?1 AND phone=?2 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?3))").bind(id,phone,customerName).first();
   if(!order)return json({error:"এই অর্ডারটি আপনার তথ্যের সঙ্গে মেলেনি।"},404);
   if(order.status!=="pending")return json({error:"শুধু Pending অবস্থায় অর্ডার বাতিল করা যাবে।"},409);
-  const items=await db.prepare("SELECT product_id,quantity FROM store_order_items WHERE order_id=?1").bind(id).all();
-  const statements=[db.prepare("UPDATE store_orders SET status='cancelled',updated_at=?1 WHERE id=?2 AND status='pending' AND phone=?3 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?4))").bind(stamp,id,phone,customerName)];
-  for(const item of items.results||[])if(item.product_id)statements.push(db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3 AND EXISTS(SELECT 1 FROM store_orders WHERE id=?4 AND status='cancelled' AND updated_at=?2)").bind(Number(item.quantity)||0,stamp,item.product_id,id));
-  const result=await db.batch(statements);if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"অর্ডারের অবস্থা বদলে গেছে। আবার Order History দেখুন।"},409);
+  const changed=await db.prepare("UPDATE store_orders SET status='cancelled',updated_at=?1 WHERE id=?2 AND status='pending' AND phone=?3 AND LOWER(TRIM(customer_name))=LOWER(TRIM(?4))").bind(stamp,id,phone,customerName).run();if(Number(changed.meta?.changes||0)!==1)return json({error:"অর্ডারের অবস্থা বদলে গেছে। আবার Order History দেখুন।"},409);
+  if(Number(order.stock_committed)===1){const items=await db.prepare("SELECT product_id,quantity FROM store_order_items WHERE order_id=?1").bind(id).all();const statements=[];for(const item of items.results||[])if(item.product_id){statements.push(db.prepare("UPDATE store_products SET stock=stock+?1,updated_at=?2 WHERE id=?3").bind(Number(item.quantity)||0,stamp,item.product_id));statements.push(db.prepare("INSERT INTO store_stock_movements(product_id,quantity_change,reason,note,created_at) VALUES(?1,?2,'order_cancelled',?3,?4)").bind(item.product_id,Number(item.quantity)||0,String(id),stamp))}if(statements.length)await db.batch(statements)}
   await log(db,"customer_cancelled_order","order",id,"Customer cancelled while pending");return json({ok:true,message:"আপনার Pending অর্ডারটি বাতিল হয়েছে।"});
  }
  if(p==="/api/orders/return"&&m==="POST"){
