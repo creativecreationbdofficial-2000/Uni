@@ -5,33 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#35594d">
   <title>Campaign Details | UniBrella</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:#f7f8f5;color:#26342e;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
-    .top{background:#35594d;color:#fff;padding:15px 20px}
-    .top-inner{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
-    .brand{font-size:20px;font-weight:800;letter-spacing:-.5px}
-    .back{color:#fff;text-decoration:none;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px}
-    main{width:min(900px,calc(100% - 32px));margin:48px auto}
-    .card{background:#fff;border:1px solid #e5e9e3;border-radius:22px;padding:clamp(24px,5vw,48px);box-shadow:0 14px 38px rgba(33,57,45,.08)}
-    .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:#688574;text-transform:uppercase}
-    h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:13px 0 18px;color:#263d32}
-    .message{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:#4d5c54}
-    .details{margin-top:26px;padding-top:22px;border-top:1px solid #edf0eb}.details h2{font-size:18px;color:#263d32;margin:0 0 10px}.details .message{font-size:15px}
-    .dates{margin-top:28px;padding-top:18px;border-top:1px solid #edf0eb;color:#738078;font-size:12px;line-height:1.8}
-    .state{color:#35594d;font-weight:800}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 8%,rgba(218,231,215,.72),transparent 38%),radial-gradient(ellipse at 90% 32%,rgba(237,220,190,.48),transparent 34%),#f8f6ef;color:#293d33;font-family:"DM Sans","Hind Siliguri",sans-serif}
+    .top{background:#35594d;color:#fff;padding:15px 20px;box-shadow:0 5px 22px rgba(38,66,52,.12)}
+    .top-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.5px}
+    .brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#d8a66a;color:#35594d;font-size:19px}
+    .back{display:inline-flex;align-items:center;gap:8px;color:#f7f2e7;text-decoration:none;font-size:12px;font-weight:800;border:1px solid rgba(244,231,207,.48);border-radius:999px;padding:10px 16px;transition:background .2s,border-color .2s,transform .2s}
+    .back:hover{background:rgba(255,255,255,.12);border-color:#e4c58d;transform:translateY(-1px)}
+    main{width:min(960px,calc(100% - 32px));margin:42px auto 64px}
+    .card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#edf3e9 0%,#faf5e9 58%,#f1e4ce 100%);border:1px solid #e3e1d4;border-radius:26px;padding:clamp(25px,5.5vw,55px);box-shadow:0 18px 48px rgba(43,68,52,.10)}
+    .card:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;border:1px solid rgba(91,124,99,.15);border-radius:50%;right:-120px;top:-220px;box-shadow:0 0 0 24px rgba(91,124,99,.035),0 0 0 52px rgba(91,124,99,.025)}
+    .card:after{content:"✦";position:absolute;right:8%;top:22%;color:#c39a5e;font-size:25px;opacity:.7;animation:twinkle 3.5s ease-in-out infinite}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10px;letter-spacing:.2em;font-weight:900;color:#96713e;text-transform:uppercase}
+    .eyebrow:before{content:"";width:25px;height:1px;background:#c69d61}
+    h1{font-size:clamp(30px,5vw,48px);line-height:1.13;letter-spacing:-1.6px;margin:17px 0 17px;color:#29483c;max-width:780px}
+    .message{font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:#596e60}
+    .short-message{max-width:760px;padding:15px 19px;border-left:3px solid #d4a565;border-radius:0 13px 13px 0;background:rgba(255,255,255,.55);color:#52695b;font-size:15px;line-height:1.8}
+    .details{margin-top:28px;padding:24px 25px;border:1px solid rgba(209,213,195,.9);border-radius:18px;background:rgba(255,255,255,.76);box-shadow:0 8px 24px rgba(51,73,55,.045)}
+    .details h2{font-size:17px;color:#35594d;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+    .details h2:before{content:"";width:5px;height:19px;border-radius:9px;background:#d8a66a}
+    .details .message{font-size:14px;color:#59685e}
+    .dates{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:25px;padding-top:20px;border-top:1px solid rgba(115,133,117,.22);color:#738078;font-size:11px;line-height:1.8}
+    .state{display:inline-flex;align-items:center;gap:7px;color:#35594d;font-weight:900;background:#e0ebdf;border:1px solid #cbdcc9;border-radius:999px;padding:7px 12px}
+    .state:before{content:"";width:7px;height:7px;border-radius:50%;background:#6f9b70;box-shadow:0 0 0 4px rgba(111,155,112,.14)}
     .notice{text-align:center;padding:50px 15px;color:#66746b}
-    @media(max-width:600px){main{margin:25px auto}.top-inner{align-items:flex-start}.brand{font-size:18px}.back{font-size:12px;padding:8px 11px}.message{font-size:14px}}
+    @keyframes twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.45}50%{transform:scale(1.12) rotate(20deg);opacity:.95}}
+    @media(max-width:600px){.top{padding:12px 15px}.top-inner{align-items:center}.brand{font-size:17px}.brand-mark{width:30px;height:30px}.back{font-size:11px;padding:9px 12px}main{margin:24px auto 40px}.card{border-radius:20px;padding:25px 21px}.card:after{right:7%;top:13%;font-size:20px}h1{font-size:30px;letter-spacing:-.8px;margin:14px 0}.short-message{font-size:13px;padding:12px 14px}.details{padding:19px 16px;margin-top:22px}.details .message{font-size:13px}.dates{display:grid;gap:8px}}
+    @media(prefers-reduced-motion:reduce){.card:after{animation:none!important}}
   </style>
 </head>
 <body>
-  <header class="top"><div class="top-inner"><div class="brand">UniBrella</div><a class="back" href="index.html">← দোকানে ফিরে যান</a></div></header>
+  <header class="top"><div class="top-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span>UniBrella</span></a><a class="back" href="index.html"><span aria-hidden="true">←</span> Back to Store</a></div></header>
   <main>
     <article class="card" id="campaignCard" hidden>
-      <div class="eyebrow">UniBrella Campaign</div>
+      <div class="eyebrow">UniBrella Special Campaign</div>
       <h1 id="campaignTitle"></h1>
-      <div class="message" id="campaignMessage"></div>
-      <section class="details" id="campaignDetailsSection" hidden><h2>ক্যাম্পেইনের বিস্তারিত</h2><div class="message" id="campaignDetails"></div></section>
+      <div class="short-message message" id="campaignMessage"></div>
+      <section class="details" id="campaignDetailsSection" hidden><h2>Campaign Details</h2><div class="message" id="campaignDetails"></div></section>
       <div class="dates" id="campaignDates"></div>
     </article>
     <div class="notice" id="campaignNotice">ক্যাম্পেইনের তথ্য লোড হচ্ছে...</div>
@@ -39,20 +54,21 @@
   <script>
     const params=new URLSearchParams(location.search);
     const requestedId=params.get("id");
-    const formatDate=value=>{if(!value)return "নির্ধারিত নয়";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"})};
+    const formatDate=value=>{if(!value)return "Not specified";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})};
     fetch("/api/store/campaigns",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
       const c=data?.campaign;
       if(!c||!requestedId||String(c.id)!==String(requestedId)){
-        document.getElementById("campaignNotice").textContent="এই ক্যাম্পেইনটি বর্তমানে চালু নেই অথবা আর উপলভ্য নয়।";
+        document.getElementById("campaignNotice").textContent="This campaign is no longer active or available.";
         return;
       }
       document.getElementById("campaignTitle").textContent=c.title||"UniBrella Campaign";
-      document.getElementById("campaignMessage").textContent=c.message||"এই ক্যাম্পেইনের জন্য অতিরিক্ত কোনো বিবরণ দেওয়া হয়নি।";
+      document.getElementById("campaignMessage").textContent=c.message||"";
       if(c.details_message){document.getElementById("campaignDetails").textContent=c.details_message;document.getElementById("campaignDetailsSection").hidden=false;}
-      document.getElementById("campaignDates").innerHTML='<span class="state">ক্যাম্পেইন চলছে</span><br>শুরু: '+formatDate(c.starts_at)+'<br>শেষ: '+formatDate(c.ends_at);
+      const dates=document.getElementById("campaignDates");
+      dates.innerHTML='<span class="state">Campaign Live</span><span>Starts: '+formatDate(c.starts_at)+'</span><span>Ends: '+formatDate(c.ends_at)+'</span>';
       document.getElementById("campaignCard").hidden=false;
       document.getElementById("campaignNotice").hidden=true;
-    }).catch(()=>{document.getElementById("campaignNotice").textContent="ক্যাম্পেইনের তথ্য এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।"});
+    }).catch(()=>{document.getElementById("campaignNotice").textContent="Campaign information is temporarily unavailable. Please try again later."});
   </script>
 </body>
 </html>
