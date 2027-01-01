@@ -87,7 +87,7 @@
         <button class="icon-btn menu-btn" id="mobileShop" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
-    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><button class="order-status-menu" id="openOrderStatus" type="button">Track Order Status</button><button class="order-status-menu" id="openOrderHistory" type="button">My Order History</button><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
+    <div class="mobile-menu" id="mobileMenu"><a href="#categories">Categories</a><a href="#shop">Shop</a><a href="about.html">About</a><a href="rewards.html">UniBrella Rewards</a><button class="order-status-menu" id="openOrderStatus" type="button">Track Order Status</button><div class="theme-toggle"><span>Dark mode</span><button id="themeToggle" type="button">Turn on</button></div></div>
   </header>
 
   <main>
@@ -367,7 +367,7 @@
     const historyEscape=value=>String(value??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const historyMoney=value=>"৳"+Number(value||0).toLocaleString("en-BD");
     function closeOrderHistory(){if(orderHistoryLiveTimer){clearInterval(orderHistoryLiveTimer);orderHistoryLiveTimer=null;}orderHistoryBackdrop.classList.remove("open");orderHistoryBackdrop.setAttribute("aria-hidden","true");}
-    document.getElementById("openOrderHistory").addEventListener("click",()=>{mobileMenu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");orderHistoryBackdrop.classList.add("open");orderHistoryBackdrop.setAttribute("aria-hidden","false");orderHistoryMessage.textContent="";orderHistoryResult.innerHTML="";});
+    
     document.getElementById("closeOrderHistory").addEventListener("click",closeOrderHistory);
     orderHistoryBackdrop.addEventListener("click",e=>{if(e.target===orderHistoryBackdrop)closeOrderHistory();});
     let orderHistoryLiveTimer=null,orderHistoryLoading=false;
