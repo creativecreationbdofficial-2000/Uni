@@ -14,11 +14,11 @@
     .top{background:#35594d;color:#fff;padding:15px 20px;box-shadow:0 5px 22px rgba(38,66,52,.12)}
     .top-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
     .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.5px}
-    .brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#d8a66a;color:#35594d;font-size:19px}
+    .brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f7f1e5;box-shadow:inset 0 0 0 1px rgba(216,166,106,.48)}.brand-mark svg{width:31px;height:31px;display:block}
     .back{display:inline-flex;align-items:center;gap:8px;color:#f7f2e7;text-decoration:none;font-size:12px;font-weight:800;border:1px solid rgba(244,231,207,.48);border-radius:999px;padding:10px 16px;transition:background .2s,border-color .2s,transform .2s}
     .back:hover{background:rgba(255,255,255,.12);border-color:#e4c58d;transform:translateY(-1px)}
     main{width:min(960px,calc(100% - 32px));margin:42px auto 64px}
-    .card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#edf3e9 0%,#faf5e9 58%,#f1e4ce 100%);border:1px solid #e3e1d4;border-radius:26px;padding:clamp(25px,5.5vw,55px);box-shadow:0 18px 48px rgba(43,68,52,.10)}
+    .card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#dce9dc 0%,#e9efe3 30%,#faf5e9 62%,#f1e4ce 100%);border:1px solid #e3e1d4;border-radius:26px;padding:clamp(25px,5.5vw,55px);box-shadow:0 18px 48px rgba(43,68,52,.10)}
     .card:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;border:1px solid rgba(91,124,99,.15);border-radius:50%;right:-120px;top:-220px;box-shadow:0 0 0 24px rgba(91,124,99,.035),0 0 0 52px rgba(91,124,99,.025)}
     .card:after{content:"✦";position:absolute;right:8%;top:22%;color:#c39a5e;font-size:25px;opacity:.7;animation:twinkle 3.5s ease-in-out infinite}
     .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10px;letter-spacing:.2em;font-weight:900;color:#96713e;text-transform:uppercase}
@@ -30,17 +30,17 @@
     .details h2{font-size:17px;color:#35594d;margin:0 0 10px;display:flex;align-items:center;gap:9px}
     .details h2:before{content:"";width:5px;height:19px;border-radius:9px;background:#d8a66a}
     .details .message{font-size:14px;color:#59685e}
-    .dates{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:25px;padding-top:20px;border-top:1px solid rgba(115,133,117,.22);color:#738078;font-size:11px;line-height:1.8}
+    .dates{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:25px;padding-top:20px;border-top:1px solid rgba(115,133,117,.22);color:#596b60;font-size:14px;font-weight:600;line-height:1.9}
     .state{display:inline-flex;align-items:center;gap:7px;color:#35594d;font-weight:900;background:#e0ebdf;border:1px solid #cbdcc9;border-radius:999px;padding:7px 12px}
-    .state:before{content:"";width:7px;height:7px;border-radius:50%;background:#6f9b70;box-shadow:0 0 0 4px rgba(111,155,112,.14)}
+    .state:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#57965f;box-shadow:0 0 0 4px rgba(87,150,95,.14);animation:livePulse 1.15s ease-in-out infinite}@keyframes livePulse{0%,100%{transform:scale(1);box-shadow:0 0 0 3px rgba(87,150,95,.16)}50%{transform:scale(1.32);box-shadow:0 0 0 6px rgba(87,150,95,.08)}}
     .notice{text-align:center;padding:50px 15px;color:#66746b}
     @keyframes twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.45}50%{transform:scale(1.12) rotate(20deg);opacity:.95}}
-    @media(max-width:600px){.top{padding:12px 15px}.top-inner{align-items:center}.brand{font-size:17px}.brand-mark{width:30px;height:30px}.back{font-size:11px;padding:9px 12px}main{margin:24px auto 40px}.card{border-radius:20px;padding:25px 21px}.card:after{right:7%;top:13%;font-size:20px}h1{font-size:30px;letter-spacing:-.8px;margin:14px 0}.short-message{font-size:13px;padding:12px 14px}.details{padding:19px 16px;margin-top:22px}.details .message{font-size:13px}.dates{display:grid;gap:8px}}
+    @media(max-width:600px){.top{padding:12px 15px}.top-inner{align-items:center}.brand{font-size:17px}.brand-mark{width:30px;height:30px}.back{font-size:11px;padding:9px 12px}main{margin:24px auto 40px}.card{border-radius:20px;padding:25px 21px}.card:after{right:7%;top:13%;font-size:20px}h1{font-size:30px;letter-spacing:-.8px;margin:14px 0}.short-message{font-size:13px;padding:12px 14px}.details{padding:19px 16px;margin-top:22px}.details .message{font-size:13px}.dates{display:grid;gap:10px;font-size:13px}.state{width:max-content}}
     @media(prefers-reduced-motion:reduce){.card:after{animation:none!important}}
   </style>
 </head>
 <body>
-  <header class="top"><div class="top-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span><span>UniBrella</span></a><a class="back" href="index.html"><span aria-hidden="true">←</span> Back to Store</a></div></header>
+  <header class="top"><div class="top-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#F7F1E5"/><path d="M5.5 24.5C8 13.8 15.1 8 24 8s16 5.8 18.5 16.5H5.5Z" fill="#35594D"/><path d="M5.5 24.5c4.6-4.4 8.9-4.4 13.1 0 3.7-4.4 7.9-4.4 11.7 0 4.1-4.4 8.3-4.4 12.2 0" stroke="#D8A66A" stroke-width="2.2" stroke-linecap="round"/><path d="M24 8v26.5c0 7.2 10.5 7.2 10.5 0" stroke="#35594D" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="8" r="2.2" fill="#D8A66A"/></svg></span><span>UniBrella</span></a><a class="back" href="index.html"><span aria-hidden="true">←</span> Back to Store</a></div></header>
   <main>
     <article class="card" id="campaignCard" hidden>
       <div class="eyebrow">UniBrella Special Campaign</div>
@@ -65,7 +65,7 @@
       document.getElementById("campaignMessage").textContent=c.message||"";
       if(c.details_message){document.getElementById("campaignDetails").textContent=c.details_message;document.getElementById("campaignDetailsSection").hidden=false;}
       const dates=document.getElementById("campaignDates");
-      dates.innerHTML='<span class="state">Campaign Live</span><span>Starts: '+formatDate(c.starts_at)+'</span><span>Ends: '+formatDate(c.ends_at)+'</span>';
+      dates.innerHTML='<span class="state">Campaign Live</span><span>শুরু: '+formatDate(c.starts_at)+'</span><span>শেষ: '+formatDate(c.ends_at)+'</span>';
       document.getElementById("campaignCard").hidden=false;
       document.getElementById("campaignNotice").hidden=true;
     }).catch(()=>{document.getElementById("campaignNotice").textContent="Campaign information is temporarily unavailable. Please try again later."});
