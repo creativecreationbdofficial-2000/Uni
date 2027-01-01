@@ -70,6 +70,30 @@
     .order-history-action{margin-top:12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:9px 14px;font-size:11px;font-weight:800}.order-history-action:hover{border-color:var(--navy);background:var(--mint)}
     .order-history-lines{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.order-history-line,.order-history-total span,.order-history-total strong{display:flex;justify-content:space-between;gap:12px;font-size:12px}.order-history-line strong{font-size:12px}.order-history-total{display:grid;gap:6px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}.order-history-total strong{font-size:14px;color:var(--ink)}
 
+    /* Campaign ribbon: visible, warm and consistent with UniBrella's forest-green / gold identity. */
+    .campaign-ribbon{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(105deg,#e9f0e7 0%,#f8f2e4 52%,#f2e4ca 100%);border-top:1px solid #e4e6d9;border-bottom:1px solid #dfd5c2}
+    .campaign-ribbon-link{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:128px;padding:19px 64px 18px;text-align:center;text-decoration:none;color:#29483c;overflow:hidden}
+    .campaign-ribbon-link:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border:1px solid rgba(89,124,99,.16);border-radius:50%;right:7%;top:-160px;box-shadow:0 0 0 22px rgba(89,124,99,.035),0 0 0 46px rgba(89,124,99,.025)}
+    .campaign-ribbon-glow{position:absolute;z-index:-1;width:240px;height:100px;left:12%;top:15px;background:rgba(255,255,255,.62);filter:blur(38px);border-radius:50%;animation:campaignGlow 5s ease-in-out infinite alternate}
+    .campaign-ribbon-content{display:grid;justify-items:center;gap:4px;max-width:850px}
+    .campaign-ribbon-kicker{display:flex;align-items:center;gap:9px;color:#98713b;font-size:9px;letter-spacing:.22em;font-weight:900}
+    .campaign-ribbon-kicker i{display:block;width:18px;height:1px;background:#c49b5b}
+    .campaign-ribbon-title{font-family:"DM Sans","Hind Siliguri",sans-serif;color:#29483c;font-size:clamp(20px,3vw,29px);line-height:1.2;font-weight:800;letter-spacing:-.65px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+    .campaign-ribbon-message{color:#63766a;font-size:12px;line-height:1.6;max-width:680px}
+    .campaign-ribbon-cta{display:inline-flex;align-items:center;gap:9px;margin-top:5px;padding:7px 14px;border:1px solid rgba(160,121,61,.42);border-radius:999px;background:rgba(255,255,255,.55);color:#805e2e;font-size:10px;font-weight:800;transition:background .2s,transform .2s,border-color .2s}
+    .campaign-ribbon-cta b{font-size:15px;line-height:10px;transition:transform .2s}
+    .campaign-ribbon-link:hover .campaign-ribbon-cta{background:#35594d;border-color:#35594d;color:#fff;transform:translateY(-1px)}
+    .campaign-ribbon-link:hover .campaign-ribbon-cta b{transform:translateX(3px)}
+    .campaign-ribbon-spark{position:absolute;color:#c69b5a;animation:campaignSpark 3.4s ease-in-out infinite}
+    .campaign-spark-one{left:14%;top:24%;font-size:20px}.campaign-spark-two{right:15%;bottom:20%;font-size:26px;animation-delay:-1.6s}
+    .campaign-ribbon-side{position:absolute;left:0;top:18%;bottom:18%;width:4px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#d8a66a,#f0d9a9,#9eae91)}
+    @keyframes campaignGlow{from{transform:translateX(-12px) scale(.92);opacity:.5}to{transform:translateX(25px) scale(1.12);opacity:.9}}
+    @keyframes campaignSpark{0%,100%{transform:translateY(0) rotate(0);opacity:.45}50%{transform:translateY(-6px) rotate(18deg);opacity:1}}
+    .dark-mode .campaign-ribbon{background:linear-gradient(105deg,#25372e 0%,#30382d 55%,#403729 100%);border-color:#53604d}
+    .dark-mode .campaign-ribbon-title{color:#f3f0e5;text-shadow:none}.dark-mode .campaign-ribbon-message{color:#d0d8cc}.dark-mode .campaign-ribbon-kicker{color:#e0bd82}.dark-mode .campaign-ribbon-cta{background:rgba(255,255,255,.07);color:#f0d39e;border-color:#92784e}.dark-mode .campaign-ribbon-link:hover .campaign-ribbon-cta{background:#d8a66a;color:#24392f;border-color:#d8a66a}
+    @media(max-width:640px){.campaign-ribbon-link{min-height:120px;padding:17px 34px 16px}.campaign-ribbon-title{font-size:20px}.campaign-ribbon-message{font-size:11px;max-width:100%}.campaign-ribbon-kicker{font-size:8px}.campaign-spark-one{left:5%;top:18%}.campaign-spark-two{right:5%;bottom:15%;font-size:20px}.campaign-ribbon-side{width:3px}}
+    @media(prefers-reduced-motion:reduce){.campaign-ribbon-glow,.campaign-ribbon-spark{animation:none!important}}
+
   </style>
 </head>
 <body>
@@ -91,7 +115,7 @@
   </header>
 
   <main>
-    <section id="activeCampaignBanner" aria-live="polite" hidden style="background:#35594d;color:#fff;text-align:center"><a id="activeCampaignLink" href="campaign.html" style="display:block;max-width:1200px;margin:auto;padding:10px 18px;color:inherit;text-decoration:none;cursor:pointer"><strong id="activeCampaignTitle" style="display:block;font-size:15px;line-height:1.4"></strong><span id="activeCampaignMessage" style="display:block;font-size:12px;line-height:1.5;margin-top:2px"></span><span style="display:block;font-size:11px;font-weight:800;margin-top:4px;color:#f2d59b">বিস্তারিত দেখুন →</span></a></section>
+    <section id="activeCampaignBanner" class="campaign-ribbon" aria-live="polite" hidden><a id="activeCampaignLink" class="campaign-ribbon-link" href="campaign.html"><span class="campaign-ribbon-glow" aria-hidden="true"></span><span class="campaign-ribbon-content"><span class="campaign-ribbon-kicker"><i></i> SPECIAL CAMPAIGN <i></i></span><strong id="activeCampaignTitle" class="campaign-ribbon-title"></strong><span id="activeCampaignMessage" class="campaign-ribbon-message"></span><span class="campaign-ribbon-cta">Explore campaign <b>→</b></span></span><span class="campaign-ribbon-spark campaign-spark-one" aria-hidden="true">✦</span><span class="campaign-ribbon-spark campaign-spark-two" aria-hidden="true">✧</span><span class="campaign-ribbon-side" aria-hidden="true"></span></a></section>
     <section class="hero">
       <div class="container">
         <div class="hero-panel"><div class="weather-scene" aria-hidden="true"><div class="weather-sun"></div><div class="weather-cloud cloud-one"></div><div class="weather-cloud cloud-two"></div><div class="weather-wind" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="weather-rain rain-left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="weather-rain rain-right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
