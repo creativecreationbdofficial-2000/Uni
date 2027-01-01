@@ -49,7 +49,9 @@ export async function handleStoreAdmin(request,env,validSession){
     q("SELECT COUNT(*) total FROM store_returns WHERE status='requested'")
    ]);
    const promo=await db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) active FROM promo_codes").first().catch(()=>({}));
-   return json({orders:orders.total||0,pendingOrders:orders.pending||0,sales:sales.total||0,products:products.total||0,lowStock:low?.total||0,lowStockThreshold,customers:customers.total||0,returnRequests:returns.total||0,promoCodes:promo?.total||0,activePromoCodes:promo?.active||0});
+   const recentResult=await db.prepare("SELECT id,order_number,customer_name,total,status,created_at,updated_at FROM store_orders WHERE status IN ('confirmed','processing','shipped','delivered') ORDER BY updated_at DESC LIMIT 10").all();
+   const recentOrders=recentResult.results||[];if(recentOrders.length){const ids=recentOrders.map(x=>x.id),marks=ids.map(()=>"?" ).join(",");const itemRows=await db.prepare("SELECT order_id,product_name,quantity FROM store_order_items WHERE order_id IN ("+marks+") ORDER BY id").bind(...ids).all();const itemMap={};for(const item of itemRows.results||[])(itemMap[item.order_id]||(itemMap[item.order_id]=[])).push(item.product_name+" × "+item.quantity);for(const order of recentOrders)order.items_summary=(itemMap[order.id]||[]).join(" · ")}
+   return json({orders:orders.total||0,pendingOrders:orders.pending||0,sales:sales.total||0,products:products.total||0,lowStock:low?.total||0,lowStockThreshold,customers:customers.total||0,returnRequests:returns.total||0,promoCodes:promo?.total||0,activePromoCodes:promo?.active||0,recentOrders});
   }
   if(p==="/api/admin/store/products"&&m==="GET"){const r=await db.prepare("SELECT p.*,c.name category FROM store_products p LEFT JOIN store_categories c ON c.id=p.category_id ORDER BY c.sort_order,p.sort_order,p.id").all();return json({products:r.results||[]})}
   if(p==="/api/admin/store/products"&&m==="POST"){
